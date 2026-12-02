@@ -438,11 +438,21 @@ function adopt(r){if(r&&r.v&&(r.updated||0)>(st.updated||0)){st=Object.assign(bl
 
 /* ============ AUDIO ============ */
 let voice=null,TTS=null;
-function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==="en-US"&&/Samantha|Ava|Allison|Aaron|Google US/i.test(v.name))||vs.find(v=>v.lang==="en-US")||vs.find(v=>/^en/.test(v.lang))||null}catch(e){}}
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+ voice=vs.find(v=>/premium/i.test(v.name))||vs.find(v=>/enhanced|neural|natural/i.test(v.name))||vs.find(v=>/Samantha|Ava|Allison|Google US/i.test(v.name))||vs[0]||null}catch(e){}}
 if("speechSynthesis" in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
-function say(list,slow){list=[].concat(list);
- if("speechSynthesis" in window){try{speechSynthesis.cancel();list.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?.68:.9;speechSynthesis.speak(u)});return}catch(e){}}
- if(TTS)TTS.speak(list.map(t=>({text:t,language:"en"})),{rate:slow?.75:1}).catch(()=>{});}
+/* Natural recorded audio (generated once, served from /audio). Falls back to the device voice. */
+let AMAP=null;try{fetch("audio/map.json").then(r=>r.ok?r.json():null).then(m=>{AMAP=m}).catch(()=>{})}catch(e){}
+const AU=new Audio();AU.preload="auto";let AQ=[],AQslow=false;
+function stopAudio(){AQ=[];try{AU.onended=null;AU.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
+function devSay(t,slow,done){if(!("speechSynthesis" in window)){if(TTS)TTS.speak(t,{language:"en",rate:slow?.75:1}).then(done,done);else done();return}
+ try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?.5:.85;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}}
+function playNext(){const t=AQ.shift();if(t==null)return;const slow=AQslow;
+ let f=AMAP&&AMAP[(slow?"1|":"0|")+t],rate=1;if(!f&&slow&&AMAP&&AMAP["0|"+t]){f=AMAP["0|"+t];rate=.75}
+ if(!f){devSay(t,slow,()=>setTimeout(playNext,150));return}
+ AU.src="audio/"+f+".mp3";AU.playbackRate=rate;try{AU.preservesPitch=true;AU.webkitPreservesPitch=true}catch(e){}
+ AU.onended=()=>setTimeout(playNext,250);const p=AU.play();if(p&&p.catch)p.catch(()=>devSay(t,slow,()=>setTimeout(playNext,150)))}
+function say(list,slow){stopAudio();AQ=[].concat(list).filter(Boolean);AQslow=!!slow;playNext()}
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
 
 /* ============ HELPERS ============ */
@@ -839,7 +849,7 @@ const act={
  next:()=>next(),
  dict:async()=>{const d=S.dict;if(!d)return;
   if(d==="sr"){if(S.listening&&S._r){try{S._r.stop()}catch(e){}return}
-   try{speechSynthesis.cancel()}catch(e){}
+   stopAudio();
    const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;S._r=r;S.said="";S.srErr="";S.res=null;
    r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;S.said=t;const el=document.getElementById("said");if(el)el.value=t};
    r.onerror=e=>{S.srErr=e.error==="not-allowed"||e.error==="service-not-allowed"?"El micrófono está bloqueado. Ve a Ajustes > Safari > Micrófono y elige «Permitir». Mientras, usa el micrófono del teclado.":e.error==="no-speech"?"No escuché nada. Toca «Hablar» y habla cerca del teléfono.":"El reconocimiento de voz falló. Usa el micrófono del teclado."};
