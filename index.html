@@ -73,6 +73,15 @@ h1{font-size:clamp(32px,8vw,44px)}h2{font-size:28px}h3{font-size:22px}
 .gram p{margin:0 0 10px}.gram ul{margin:0 0 10px;padding-left:20px}
 input.in{width:100%;font:500 18px Barlow;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);margin-top:12px}
 .wd{display:inline-block;padding:1px 6px;border-radius:5px;margin:2px 2px 0 0;font-weight:600}.wd.y{background:var(--okb);color:var(--ok)}.wd.n{background:var(--badb);color:var(--bad)}.wd.o{background:light-dark(#fff3d6,#3a2f12);color:light-dark(#8a5a00,#ffd27a)}
+.pron{margin-top:10px;font-size:16px}.pron b{font-family:"Barlow Condensed";font-size:20px;letter-spacing:.5px}
+.badge{margin-top:8px;border-radius:10px;padding:8px 12px;font-size:15px}.badge.cg{background:var(--okb);color:var(--ink)}.badge.cg b{color:var(--ok)}.badge.ff{background:light-dark(#fff3d6,#3a2f12)}.badge.ff b{color:light-dark(#8a5a00,#ffd27a)}
+.pts{font:700 16px "Barlow Condensed";color:var(--ok);white-space:nowrap;min-width:52px;text-align:right}.pts.bump{animation:bump .5s}
+@keyframes bump{50%{transform:scale(1.35)}}@media (prefers-reduced-motion:reduce){.pts.bump{animation:none}}
+.spot{border:2px solid var(--gr)}.spot .kicker{color:var(--ok)}
+.lvl{height:8px;background:rgba(255,255,255,.6);border-radius:99px;overflow:hidden;margin-top:10px;max-width:360px}.lvl i{display:block;height:100%;background:var(--ok)}
+.pv{background:light-dark(#fff3d6,#3a2f12);border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.scroll{overflow-x:auto}.scroll table{min-width:560px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.pairs .say{justify-content:center}
 .notes{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--ink)}.notes li{margin-bottom:4px}
 .tipw{background:var(--or2);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}.tipw b{font-family:"Barlow Condensed";font-size:17px}
 .chat{display:grid;gap:10px;margin-top:12px}
@@ -448,7 +457,7 @@ const curDay=()=>{for(let n=1;n<=L.length;n++)if(!isDone(n))return n;return 0};
 function streak(){let d=today();if(!st.log[d])d=addDays(d,-1);let n=0;while(st.log[d]){n++;d=addDays(d,-1)}return n}
 const dueIds=()=>Object.keys(st.cards).filter(k=>st.cards[k].due<=today()&&word(k)).sort((a,b)=>st.cards[a].due<st.cards[b].due?-1:1);
 const dueSay=()=>Object.keys(st.say||{}).filter(k=>st.say[k].due<=today()).sort((a,b)=>st.say[a].due<st.say[b].due?-1:1);
-function addSay(en,es){st.say=st.say||{};const c=st.say[en];if(c){c.b=1;c.due=addDays(today(),1);c.miss=(c.miss||0)+1;c.es=es}else st.say[en]={es,b:1,due:addDays(today(),1),miss:1};save()}
+function addSay(en,es){if(S&&S.pv)return;st.say=st.say||{};const c=st.say[en];if(c){c.b=1;c.due=addDays(today(),1);c.miss=(c.miss||0)+1;c.es=es}else st.say[en]={es,b:1,due:addDays(today(),1),miss:1};save()}
 const learned=()=>Object.values(st.cards).filter(c=>c.b>=3).length;
 const totalMin=()=>Object.values(st.log).reduce((a,b)=>a+b,0);
 const wk=n=>n<=7?[1,2,3,4,5,6]:[8,9,10,11,12,13];
@@ -515,30 +524,76 @@ const app=document.getElementById("app"),modal=document.getElementById("modal");
 let S=null; // session
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 
+/* ============ PRONUNCIATION, COGNATES, SOUNDS ============ */
+const PRN={"What's your name?":"uats yor NEIM","nice to meet you":"NAIS tu MIT yu","from":"FRAM","live":"LIV","married":"ME-rid","wife":"UAIF","work":"UERK","speak":"SPIK","where":"UER","learn":"LERN","How are you?":"jau ar YU",
+"house":"JAUS","kitchen":"KI-chen","bedroom":"BED-rum","family":"FA-mi-li","kids":"KIDZ","brother / sister":"BRA-der / SIS-ter","neighbor":"NEI-bor","near":"NIR","living room":"LI-ving rum","parents":"PE-rents","son / daughter":"SAN / DO-ter",
+"leak":"LIK","clogged":"KLAGD","broken":"BROU-ken","sink":"SINK","toilet":"TOI-let","AC (air conditioning)":"ei-SI","hot water":"jat UA-der","car":"KAR","light":"LAIT","door":"DOR","phone":"FOUN",
+"phone number":"FOUN NAM-ber","address":"A-dres","last name":"last NEIM","date of birth":"DEIT ov BERTH","spell":"SPEL","form":"FORM","sign":"SAIN","appointment":"a-POINT-ment","first name":"FERST neim","ID":"ai-DI","email":"I-meil",
+"grocery store":"GROU-se-ri stor","milk":"MILK","eggs":"EGZ","bread":"BRED","apple":"A-pol","aisle":"AIL","bag":"BAG","receipt":"ri-SIT","rice":"RAIS","chicken":"CHI-ken","on sale":"on SEIL","cash":"KASH",
+"excuse me":"eks-KIUZ mi","come in":"kam IN","repeat":"ri-PIT","understand":"an-der-STAND","slowly":"SLOU-li","available":"a-VEI-la-bol","minutes":"MI-nits","sorry":"SA-ri","please":"PLIZ","help":"JELP","wait":"UEIT",
+"today":"tu-DEI","tomorrow":"tu-MA-rou","in the morning":"in de MOR-ning","this afternoon":"dis af-ter-NUN","schedule":"SKE-dyul","late":"LEIT","early":"ER-li","right now":"rait NAU","every day":"E-vri dei","wake up":"ueik AP","busy":"BI-zi",
+"menu":"ME-niu","order":"OR-der","I'd like":"aid LAIK","drink":"DRINK","water":"UA-der","check":"CHEK","tip":"TIP","to go":"tu GOU","table":"TEI-bol","spicy":"SPAI-si","delicious":"de-LI-shos",
+"sick":"SIK","hurt":"JERT","headache":"JE-deik","fever":"FI-ver","medicine":"ME-di-sin","pharmacy":"FAR-ma-si","insurance":"in-SHU-rans","prescription":"pri-SKRIP-shon","cough":"KOF","pill":"PIL","rest":"REST",
+"yesterday":"YES-ter-dei","last weekend":"last UIK-end","went":"UENT","visited":"VI-zi-tid","watched":"UACHT","cooked":"KUKT","bought":"BOT","fixed":"FIKST","ate":"EIT","saw":"SO","had":"JAD",
+"call back":"kol BAK","leave a message":"liv a ME-sich","hold":"JOULD","bill":"BIL","account":"a-KAUNT","quote":"KUOUT","arrive":"a-RAIV","text":"TEKST","wrong number":"rong NAM-ber","voicemail":"VOIS-meil","press":"PRES",
+"emergency":"i-MER-dyen-si","gas smell":"gas SMEL","flood":"FLAD","shut off":"shat OF","fire alarm":"FAI-er a-LARM","ambulance":"AM-biu-lans","evacuate":"i-VA-kiu-eit","call 911":"kol nain-uan-UAN","fire":"FAI-er","injured":"IN-dyerd","police":"po-LIS"};
+const PRNOTE={"sign":"la g no suena","aisle":"la s no suena","receipt":"la p no suena","speak":"sin «e» antes","brother / sister":"la «th» de brother es suave, como la d de «nada»","kids":"la s final suena como z","eggs":"la s final suena como z","please":"la s final suena como z","fixed":"-ed suena como t","watched":"-ed suena como t","cooked":"-ed suena como t","visited":"-ed suena «id» después de t","clogged":"-ed suena como d","busy":"la s suena como z","water":"la t suena casi como una d suave","schedule":"empieza con «s», sin «e» antes","spell":"empieza con «s», sin «e» antes","spicy":"empieza con «s», sin «e» antes"};
+/* c = cognado, f = falso amigo */
+const COG={"family":["c","familia"],"married":["c","casado","Parece «marido», pero married = casado."],"phone":["c","teléfono"],"car":["c","carro"],"phone number":["c","número de teléfono"],"wrong number":["c","número equivocado"],"form":["c","formulario"],"ID":["c","identificación"],"email":["c","e-mail"],"parents":["f","parientes","«Parents» = papás. «Parientes» en inglés es «relatives»."],
+"receipt":["f","receta","«Receipt» = recibo. «Receta» es «recipe» (cocina) o «prescription» (doctor)."],"repeat":["c","repetir"],"minutes":["c","minutos"],"available":["c","disponible","No es cognado directo, pero «avail» viene del latín «valere»."],"menu":["c","menú"],"order":["c","orden"],"delicious":["c","delicioso"],
+"table":["f","tabla","«Table» = mesa. «Tabla» es «board» (de madera)."],"check":["f","cheque","En el restaurante «check» = la cuenta. «Cheque» del banco también es «check»."],"medicine":["c","medicina"],"pharmacy":["c","farmacia"],"prescription":["c","prescripción","En México se dice «receta»."],"pill":["c","píldora"],"visited":["c","visitar"],
+"text":["c","texto"],"press":["c","presionar"],"leave a message":["c","mensaje"],"emergency":["c","emergencia"],"ambulance":["c","ambulancia"],"evacuate":["c","evacuar"],"police":["c","policía"],"fire alarm":["c","alarma"],"injured":["f","injuriado","«Injured» = herido. «Injuriar» es «to insult»."],"insurance":["c","seguro","Parecido a «asegurar» por la raíz «sure»."],
+"appointment":["c","cita","No es cognado: «appointment» viene de «apuntar» (anotar)."],"understand":["c","entender","No es cognado, pero «stand» = estar de pie: «estar debajo» de una idea."],"arrive":["f","arribar","«Arrive» = llegar (a cualquier lugar). «Arribar» en español es llegar un barco."]};
+/* keep only true cognates/false friends */
+["available","appointment","understand","insurance","married"].forEach(k=>delete COG[k]);
+const FF=[["embarrassed","avergonzado",["embarazada","embarrado"],"«Embarazada» en inglés es «pregnant»."],["actually","en realidad",["actualmente","exactamente"],"«Actualmente» es «currently» o «nowadays»."],["library","biblioteca",["librería","laboratorio"],"«Librería» es «bookstore»."],["carpet","alfombra",["carpeta","cartera"],"«Carpeta» es «folder»."],["exit","salida",["éxito","examen"],"«Éxito» es «success»."],["realize","darse cuenta",["realizar","relajarse"],"«Realizar» es «to carry out» o «to do»."],["attend","asistir (ir a)",["atender a alguien","entender"],"«Atender a un cliente» es «to help» o «to serve»."],["sensible","sensato, prudente",["sensible","sencillo"],"«Sensible» en español es «sensitive»."],["fabric","tela",["fábrica","fabuloso"],"«Fábrica» es «factory»."],["lecture","conferencia, clase",["lectura","letrero"],"«Lectura» es «reading»."]];
+const PAT=[["-ción → -tion","estación","station",["estation","estacion"]],["-ción → -tion","información","information",["informacion","informatión"]],["-dad → -ty","universidad","university",["universidad","univercity"]],["-dad → -ty","comunidad","community",["comunity","comunidad"]],["-mente → -ly","generalmente","generally",["generalment","generalmente"]],["-mente → -ly","rápidamente","rapidly",["rapidment","rapidamente"]],["-oso → -ous","famoso","famous",["famoso","famos"]],["-oso → -ous","nervioso","nervous",["nervios","nervioso"]],["-ista → -ist","dentista","dentist",["dentista","dentis"]],["-ble → -ble","posible","possible",["posibel","posible"]]];
+const SND=[null,
+{t:"«ee» larga vs. «i» corta",p:"La «ee» es una i larga, con sonrisa (sheep). La «i» corta es relajada, entre i y e (ship). En español solo hay una i; en inglés cambian el significado.",pr:[["sheep","ship"],["leave","live"],["seat","sit"],["feel","fill"]]},
+{t:"«v» vs. «b»",p:"La «b» se hace con los dos labios. La «v» con los dientes de arriba sobre el labio de abajo, y vibra. En inglés son sonidos diferentes.",pr:[["very","berry"],["vest","best"],["van","ban"],["vote","boat"]]},
+{t:"«sh» vs. «ch»",p:"«sh» es suave y continuo, como pedir silencio: shhh (share). «ch» es corto y fuerte, como en «chico» (chair).",pr:[["share","chair"],["ship","chip"],["shoes","choose"],["wash","watch"]]},
+{t:"«th» vs. «t» y «s»",p:"Para «th» pon la punta de la lengua entre los dientes y sopla: think, three. Si no sacas la lengua, suena «sink» o «tree».",pr:[["think","sink"],["three","tree"],["thank","tank"],["thing","sing"]]},
+{t:"«a» de cat vs. «a» de cut",p:"La «a» de cat se abre mucho, casi entre a y e. La «u» de cut es una a corta y relajada. Cat (gato) y cut (cortar) son palabras distintas.",pr:[["cat","cut"],["bag","bug"],["cap","cup"],["ran","run"]]},
+{t:"«z» vs. «s»",p:"La «z» inglesa vibra, como una abeja: zzz. La «s» no vibra. Muchas palabras terminan en sonido z: eyes, prize, please.",pr:[["zoo","sue"],["prize","price"],["eyes","ice"],["rise","rice"]]},
+null,
+{t:"«j» vs. «y»",p:"La «j» inglesa suena como «dy» fuerte (job, jet). La «y» es suave, como una i rápida (yes, yet).",pr:[["jello","yellow"],["jet","yet"],["joke","yolk"],["jam","yam"]]},
+{t:"«h» que sí suena",p:"La «h» inglesa se pronuncia: es como una «j» muy suave, solo aire. Sin la «h», hat se vuelve at.",pr:[["hat","at"],["heat","eat"],["hold","old"],["hair","air"]]},
+{t:"«w» vs. «v»",p:"La «w» se hace con los labios redondos, como «gu» suave (wet). La «v» usa los dientes sobre el labio (vet).",pr:[["wet","vet"],["west","vest"],["wine","vine"],["worse","verse"]]},
+{t:"El final -ed",p:"El pasado -ed se tiene que oír, pero sin vocal extra: fixed = «fikst», played = «pleid». Si no lo dices, suena a presente.",pr:[["fix","fixed"],["watch","watched"],["cook","cooked"],["play","played"]]},
+{t:"«o» corta vs. «ou»",p:"La «o» de not es abierta y corta, casi «a» (nat). La «o» de note se desliza a «ou» (nout).",pr:[["not","note"],["cost","coast"],["got","goat"],["want","won't"]]},
+{t:"La «s» final",p:"En inglés la «s» final cambia el significado: light (una luz) vs. lights (luces), call vs. calls. Tiene que oírse.",pr:[["light","lights"],["call","calls"],["help","helps"],["car","cars"]]},
+null];
+const LEVELS=[0,150,400,800,1300,2000,2900,4000,5400,7000,9000];
+const lvl=p=>{let i=0;while(i<LEVELS.length-1&&p>=LEVELS[i+1])i++;return i+1};
+const PTS={words:10,grammar:10,listen:10,read:10,review:5,speak:15,dialog:15,sound:10,spot:10,master:10};
+function wordInfo(en){const p=PRN[en],c=COG[en],nt=PRNOTE[en];
+ return `${p?`<div class="pron">Se pronuncia: <b>«${esc(p)}»</b>${nt?` <span class="note">(${esc(nt)})</span>`:""}</div>`:""}${c?`<div class="badge ${c[0]==="c"?"cg":"ff"}"><b>${c[0]==="c"?"Cognado":"Falso amigo"}:</b> ${c[0]==="c"?"se parece a «"+esc(c[1])+"»":"no es «"+esc(c[1])+"»"}${c[2]?". "+esc(c[2]):""}</div>`:""}`}
+
 /* ============ HOME ============ */
-const STEPN={review:"Repaso",words:"Palabras nuevas",grammar:"Gramática",listen:"Escuchar",speak:"Hablar",dialog:"Conversación",read:"Lectura"};
-function stepsFor(n){const l=L[n-1];return l.rv?["review","grammar","listen","speak","dialog","read"]:["review","words","grammar","listen","speak","dialog","read"]}
+const STEPN={review:"Repaso",words:"Palabras nuevas",sound:"Sonido",grammar:"Gramática",spot:"Pregunta relámpago",listen:"Escuchar",speak:"Hablar",dialog:"Conversación",read:"Lectura",master:"Prueba final"};
+function stepsFor(n){const l=L[n-1];return l.rv?["review","grammar","spot","listen","speak","dialog","read","master"]:["review","words","sound","grammar","spot","listen","speak","spot","dialog","read","master"]}
 function home(){
  const c=curDay(),sk=streak(),nm=st.name?", "+esc(st.name):"";
  let tk;
  if(c){const l=L[c-1],due=dueIds().length+dueSay().length,stp=stepsFor(c);
   tk=`<div class="ticket"><div class="hd"><span>Lección ${c} de ${L.length}</span><span>${l.rv?"Repaso":"Hoy"}</span></div><div class="bd">
   <h2>${esc(l.t)}</h2><div class="en">${esc(l.te)}</div>
-  <div class="fields"><div>Tiempo<b>20–25 min</b></div><div>${l.rv?"Palabras a repasar":"Palabras nuevas"}<b>${l.rv?20:l.w.length}</b></div><div>Repaso pendiente<b>${l.rv?"—":due}</b></div><div>Racha<b>${sk} ${sk===1?"día":"días"}</b></div></div>
-  <ul class="steps">${stp.map(s=>`<li><span class="box"></span>${STEPN[s]}</li>`).join("")}</ul>
+  <div class="fields"><div>Tiempo<b>25–30 min</b></div><div>${l.rv?"Palabras a repasar":"Palabras nuevas"}<b>${l.rv?20:l.w.length}</b></div><div>Repaso pendiente<b>${l.rv?"—":due}</b></div><div>Racha<b>${sk} ${sk===1?"día":"días"}</b></div></div>
+  <ul class="steps">${[...new Set(stp)].map(s=>`<li><span class="box"></span>${STEPN[s]}</li>`).join("")}</ul>
   <button class="btn" data-act="start" data-n="${c}">Empezar lección</button></div></div>`;}
  else tk=`<div class="ticket"><div class="hd"><span>Semanas 1 y 2</span><span>Completadas</span></div><div class="bd"><h2>¡Terminaste las primeras 14 lecciones!</h2><p>Sigue con el repaso diario mientras llegan las lecciones de la semana 3.</p>${dueIds().length+dueSay().length?`<button class="btn" data-act="revonly">Repasar ${dueIds().length+dueSay().length} palabras y frases</button>`:`<p class="note">No hay palabras pendientes de repaso hoy.</p>`}</div></div>`;
  app.innerHTML=`<div class="top"><div class="wrap"><h1>¡Hola${nm}!</h1><p>Inglés para la vida diaria y el trabajo.</p>
- <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} palabras aprendidas</span></div></div></div>
+ <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} palabras aprendidas</span><span class="chip">${(st.pts||0).toLocaleString("es-MX")} puntos · Nivel ${lvl(st.pts||0)}</span></div>${(()=>{const p=st.pts||0,L1=lvl(p),a=LEVELS[L1-1],b=LEVELS[L1]||a+2000;return `<div class="lvl" title="Hacia el nivel ${L1+1}"><i style="width:${Math.min(100,Math.round((p-a)/(b-a)*100))}%"></i></div><p class="note" style="margin:4px 0 0;color:var(--bandink)">${(b-p).toLocaleString("es-MX")} puntos para el nivel ${L1+1}</p>`})()}</div></div>
  <div class="wrap">${tk}
- <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)}${n===7||n===14?" · semana "+(n/7):""}</small></span>${dn?`<span class="tag ok">Hecha · ${dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
+ <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)}${n===7||n===14?" · semana "+(n/7):""}</small></span>${dn?`<span class="tag ok">${dn.mx>=80?"Dominada":"Hecha"} · ${dn.mx!=null?dn.mx:dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
  <section class="sec"><h2>¿Necesitas ayuda?</h2><div class="card"><p style="margin:0 0 12px">Cómo funcionan las lecciones, el micrófono y el repaso, todo explicado en español.</p><a class="btn alt" href="#ayuda">Ayuda: cómo usar la app</a></div></section>
  <section class="sec"><a class="btn alt" href="#panel">Progreso (para Julie, en inglés)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
 }
 
 /* ============ SESSION ============ */
-function start(n,revOnly){S={n,l:L[n-1],steps:revOnly?["review"]:stepsFor(n),i:0,t0:Date.now(),sk:{},rev:!!revOnly,dict:window._dict||(SR?"sr":null)};begin()}
-function rec(k,ok){(S.sk[k]=S.sk[k]||[0,0])[1]++;if(ok)S.sk[k][0]++}
+function start(n,revOnly,pv){S={n,l:L[n-1],steps:revOnly?["review"]:stepsFor(n),i:0,t0:Date.now(),sk:{},rev:!!revOnly,pv:!!pv,snap:pv?JSON.stringify(st):null,pts:0,spotN:0,dict:window._dict||(SR?"sr":null)};window.scrollTo(0,0);begin()}
+function addPts(n){if(!S||!n)return;S.pts+=n;const e=document.getElementById("ptsv");if(e){e.textContent="+"+S.pts;e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}}
+function rec(k,ok){(S.sk[k]=S.sk[k]||[0,0])[1]++;if(ok){S.sk[k][0]++;addPts(PTS[k]||0)}}
 function begin(){const k=S.steps[S.i];if(!k)return finish();
  const l=S.l;
  if(k==="review"){let ids;
@@ -554,15 +609,38 @@ function begin(){const k=S.steps[S.i];if(!k)return finish();
   S.items=pick.map(p=>{const m=mk(p[1],shuf(pool.filter(x=>x!==p)).slice(0,2).map(x=>x[1]));return{au:p[0],o:m.o,a:m.a}});S.ii=0;S.pk=null}
  if(k==="speak"){S.pi=0;S.drill=null;resetSay()}
  if(k==="dialog"){S.di=0;S.hist=[];S.wrong=null;S.first=true;S.reveal=false;resetSay();const sp=[];dAdv(sp);say(sp)}
+ if(k==="sound"){const s=SND[S.n];if(!s){S.i++;return begin()}S.ph="learn";
+  S.items=shuf(s.pr).map(p=>{const w=p[Math.random()<.5?0:1];const m={o:p.slice(),a:p.indexOf(w)};return{au:w,o:m.o,a:m.a,pair:p}});S.ii=0;S.pk=null;
+  S.sayq=shuf(s.pr).slice(0,2).map(p=>p[Math.random()<.5?0:1]);S.si=0;resetSay()}
+ if(k==="spot"){S.items=spotItems(2);S.ii=0;S.pk=null;S.t1=Date.now();S.spotN++}
+ if(k==="master"){S.items=masterItems();S.ii=0;S.pk=null;S.mc=[0,0];resetSay()}
  if(k==="read"){S.items=l.r.q.map(q=>{const m=mk(q[2][0],q[2].slice(1));return{q:q[0],qe:q[1],o:m.o,a:m.a}});S.ii=0;S.pk=null}
  render()}
+function seenWords(){const out=[];for(let d=1;d<=S.n;d++)if(!L[d-1].rv)L[d-1].w.forEach(w=>out.push(w));return out}
+function spotItems(n){const ws=seenWords(),out=[],cogs=ws.filter(w=>COG[w[0]]);
+ const kinds=shuf(["cog","ff","pat","vocab"]);
+ for(const kd of kinds){if(out.length>=n-1)break;
+  if(kd==="cog"){const c=shuf(cogs.filter(w=>COG[w[0]][0]==="c"))[0];if(!c)continue;const others=shuf(Object.values(COG).filter(v=>v[0]==="c"&&v[1]!==COG[c[0]][1]).map(v=>v[1])).slice(0,2);const m=mk(COG[c[0]][1],others);out.push({q:"«"+c[0]+"» es un cognado. ¿A qué palabra en español se parece?",o:m.o,a:m.a,why:"«"+c[0]+"» = «"+c[1]+"».",au:c[0]})}
+  if(kd==="ff"){const own=cogs.filter(w=>COG[w[0]][0]==="f");if(own.length&&Math.random()<.5){const w=shuf(own)[0],c=COG[w[0]];const m=mk(w[1].split(",")[0],[c[1],shuf(ws.filter(x=>x!==w))[0][1].split(",")[0]]);out.push({q:"Falso amigo: ¿qué significa «"+w[0]+"»?",o:m.o,a:m.a,why:c[2]||"",au:w[0]})}
+   else{const f=shuf(FF)[0];const m=mk(f[1],f[2]);out.push({q:"Falso amigo: ¿qué significa «"+f[0]+"»?",o:m.o,a:m.a,why:f[3],au:f[0]})}}
+  if(kd==="pat"){const p=shuf(PAT)[0];const m=mk(p[2],p[3]);out.push({q:"Patrón de cognados "+p[0]+": ¿cómo se dice «"+p[1]+"» en inglés?",o:m.o,a:m.a,why:"Con el patrón "+p[0]+", «"+p[1]+"» = «"+p[2]+"». Este patrón funciona con cientos de palabras.",au:p[2]})}}
+ while(out.length<n){const w=shuf(ws)[0];const m=mk(w[1],shuf(ws.filter(x=>x!==w&&x[1]!==w[1])).slice(0,2).map(x=>x[1]));out.push({q:"¿Qué significa «"+w[0]+"»?",o:m.o,a:m.a,au:w[0]})}
+ return out}
+function masterItems(){const l=S.l,pool=l.rv?[].concat(...wk(S.n).map(d=>L[d-1].w)):l.w,out=[],ws=shuf(pool);
+ ws.slice(0,3).forEach(w=>{const m=mk(w[1],shuf(pool.filter(x=>x!==w&&x[1]!==w[1])).slice(0,2).map(x=>x[1]));out.push({q:"¿Qué significa «"+w[0]+"»?",o:m.o,a:m.a})});
+ {const w=ws[3];const m=mk(w[0],shuf(pool.filter(x=>x!==w)).slice(0,2).map(x=>x[0]));out.push({q:"¿Cómo se dice «"+w[1]+"» en inglés?",o:m.o,a:m.a})}
+ shuf(pool).slice(0,2).forEach(w=>{const m=mk(w[3],shuf(pool.filter(x=>x!==w)).slice(0,2).map(x=>x[3]));out.push({q:"Escucha y elige qué significa.",listen:w[2],o:m.o,a:m.a})});
+ {const g=shuf(l.g.q)[0];const m=mk(g[1][0],g[1].slice(1));out.push({q:g[0],o:m.o,a:m.a,why:g[2]})}
+ out.push(...spotItems(1).slice(0,1));
+ const sp=shuf(l.sp)[0];out.push({say:sp[0],es:sp[1]});
+ return out}
 function next(){S.i++;window.scrollTo(0,0);begin()}
 function resetSay(){S.res=null;S.said="";S.srErr="";S.pass=false;S.tried=false;S.failed=false;S.tries=0;S.hint=false}
 function dAdv(sp){const ls=S.l.d.l;while(S.di<ls.length&&Array.isArray(ls[S.di])){S.hist.push({th:1,en:ls[S.di][0],es:ls[S.di][1]});sp.push(ls[S.di][0]);S.di++}
  if(S.di<ls.length&&!ls[S.di]._m){const m=mk(ls[S.di].o[0],ls[S.di].o.slice(1));ls[S.di]._m=m}}
 
 function shell(inner){const k=S.steps[S.i],pc=Math.round(S.i/S.steps.length*100);
- app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="quit">Salir</button><div class="prog"><i style="width:${pc}%"></i></div><span class="note">${S.i+1}/${S.steps.length}</span><button class="x" data-act="help" aria-label="Ayuda">Ayuda</button></div>
+ app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="quit">Salir</button><div class="prog"><i style="width:${pc}%"></i></div><span class="pts" id="ptsv">+${S.pts}</span><button class="x" data-act="help" aria-label="Ayuda">Ayuda</button></div>${S.pv?`<div class="pv"><span>Vista previa: nada se guarda.</span><button class="x" data-act="skip">Saltar paso</button></div>`:""}
  <div class="kicker">${STEPN[k]||""} · Lección ${S.n}</div>${inner}</div>`}
 const sbtn=(t,lbl="Escuchar",slow)=>`<button class="say" data-act="say" data-t="${esc(t)}"${slow?' data-slow="1"':""}>${SPK}${lbl}</button>`;
 
@@ -588,12 +666,27 @@ function render(){const k=S.steps[S.i],l=S.l;
   if(S.ph==="learn"){const w=l.w[S.wi];
    shell(`<div class="inst">Escucha cada palabra y <b>repítela en voz alta 2 veces</b>. Luego lee el ejemplo en voz alta.</div>
    <div class="card"><div class="note">Palabra ${S.wi+1} de ${l.w.length}</div><div class="big">${esc(w[0])}</div><div class="en">${esc(w[1])}</div>
-   <div class="row" style="margin-top:10px">${sbtn(w[0])}${sbtn(w[0],"Lento",1)}</div>
+   <div class="row" style="margin-top:10px">${sbtn(w[0])}${sbtn(w[0],"Lento",1)}</div>${wordInfo(w[0])}
    ${(()=>{const t=tipsFor(w[0].split(/[\s\/()]+/).filter(x=>x.length>1));return t.length?`<div class="tipw"><b>Sonido difícil: ${esc(t[0][0])}</b> · ${esc(t[0][1])}</div>`:""})()}
    <div class="ex"><div class="e">${esc(w[2])}</div><div class="s">${esc(w[3])}</div><div style="margin-top:8px">${sbtn(w[2],"Escuchar ejemplo")}</div></div>
    <div class="row" style="margin-top:18px">${S.wi?`<button class="btn alt" data-act="wprev">Anterior</button>`:""}<button class="btn" data-act="wnext">${S.wi<l.w.length-1?"Siguiente palabra":"Comprobar"}</button></div></div>`)}
   else{const it=S.items[S.ii];
    shell(`<div class="inst">Comprueba: ¿qué significa?</div><div class="card"><div class="note">${S.ii+1} de ${S.items.length}</div>${quizBlock(it,`<div class="big">${esc(it.en)}</div>${sbtn(it.en)}`)}</div>`)}}
+ else if(k==="sound"){const s=SND[S.n];
+  if(S.ph==="learn")shell(`<div class="card"><h2>${esc(s.t)}</h2><p>${esc(s.p)}</p><p class="note">Escucha cada par. Fíjate en la diferencia y repite las dos palabras en voz alta.</p>
+   ${s.pr.map(p=>`<div class="pairs">${sbtn(p[0],p[0],1)}${sbtn(p[1],p[1],1)}</div>`).join("")}
+   <div style="margin-top:16px"><button class="btn" data-act="sndq">¿Escuchas la diferencia?</button></div></div>`);
+  else if(S.ph==="quiz"){const it=S.items[S.ii];shell(`<div class="inst">Escucha y elige la palabra que oíste.</div><div class="card"><div class="note">${S.ii+1} de ${S.items.length}</div>${quizBlock(it,`<div class="row">${sbtn(it.au,"Escuchar")}${sbtn(it.au,"Lento",1)}</div>`)}</div>`)}
+  else{const w=S.sayq[S.si],r=S.res;shell(`<div class="inst">Ahora tú: di esta palabra con el sonido correcto.</div><div class="card"><div class="note">${S.si+1} de ${S.sayq.length}</div><div class="big">${esc(w)}</div><div class="row">${sbtn(w,"Escuchar",1)}</div>
+   ${micUI("Toca aquí y di la palabra")}${r?`<div class="fb ${r.ok?"ok":"no"}">${r.ok?"¡Se escuchó perfecto!":"Se escuchó «"+esc(r.txt)+"». Escucha otra vez y exagera el sonido."}</div>`:""}
+   <div class="row" style="margin-top:14px">${r&&(r.ok||S.tries>=2)?`<button class="btn" data-act="sndnext">Siguiente</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div>${!r?`<button class="x" data-act="sndnext">No puedo hablar ahora</button>`:""}</div>`)}}
+ else if(k==="spot"){const it=S.items[S.ii];
+  shell(`<div class="card spot"><div class="kicker" style="margin:0">Pregunta relámpago · ${S.ii+1} de ${S.items.length}</div><p class="note" style="margin:4px 0 10px">10 puntos por respuesta correcta, +5 si contestas en menos de 8 segundos.</p>${quizBlock(it,`<h3>${esc(it.q)}</h3>`)}</div>`)}
+ else if(k==="master"){const it=S.items[S.ii];
+  if(it.say){const r=S.res;shell(`<div class="inst">Prueba final · última pregunta. Dilo en inglés, sin ayuda.</div><div class="card"><div class="note">${S.ii+1} de ${S.items.length}</div><h2>${esc(it.es)}</h2>
+   ${micUI("Toca aquí y dilo en inglés")}${resBlock(r)}
+   <div class="row" style="margin-top:14px">${r?`<button class="btn" data-act="mnext">Ver resultado</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div>${!r?`<button class="x" data-act="mnext">No puedo hablar ahora</button>`:""}</div>`)}
+  else shell(`<div class="inst">Prueba final: ¿dominas esta lección? Contesta sin ayuda. Necesitas 80% para dominarla.</div><div class="card"><div class="note">${S.ii+1} de ${S.items.length}</div>${quizBlock(it,`<h3>${esc(it.q)}</h3>${it.listen?`<div class="row">${sbtn(it.listen,"Escuchar")}${sbtn(it.listen,"Lento",1)}</div>`:""}`)}</div>`)}
  else if(k==="grammar"){const g=l.g;
   if(S.ph==="learn")shell(`<div class="card gram"><h2>${esc(g.t)}</h2><div style="margin-top:10px">${g.p.map(p=>`<p>${esc(p)}</p>`).join("")}</div>
    <div>${g.ex.map(e=>`<div class="ex"><div class="e">${esc(e[0])}</div><div class="s">${esc(e[1])}</div><div style="margin-top:6px">${sbtn(e[0])}</div></div>`).join("")}</div>
@@ -634,18 +727,24 @@ function render(){const k=S.steps[S.i],l=S.l;
   <div class="card"><div class="note">Pregunta ${S.ii+1} de ${S.items.length}</div>${quizBlock(it,`<h3>${esc(it.q)}</h3><details><summary>Ver en español</summary>${esc(it.qe)}</details>`)}</div>`)}
 }
 
+function mDone(){const p=S.mc[1]?Math.round(S.mc[0]/S.mc[1]*100):0;S.mx=p;if(p>=80)addPts(50);if(p===100)addPts(50);next()}
 function finish(){
  const mins=Math.max(1,Math.min(60,Math.round((Date.now()-S.t0)/60000)));
  let c=0,t=0;Object.entries(S.sk).forEach(([k,v])=>{c+=v[0];t+=v[1];const g=st.skills[k]||[0,0];st.skills[k]=[g[0]+v[0],g[1]+v[1]]});
  const sc=t?Math.round(c/t*100):100,d=today();
  st.log[d]=(st.log[d]||0)+mins;
- if(!S.rev){const p=st.done[S.n];st.done[S.n]={s:Math.max(p?p.s:0,sc),d,m:mins,n:(p?p.n:0)+1};
+ const lv0=lvl(st.pts||0),stb=Math.min(streak(),7)*10;if(!S.rev)addPts(stb);
+ if(S.pv){const sn=S.snap;st=Object.assign(blank(),JSON.parse(sn));build();
+  app.innerHTML=`<div class="wrap" style="padding-top:24px"><div class="card"><h2>Preview finished</h2><p>Nothing was saved. In this run: ${sc}% overall${S.mx!=null?", final check "+S.mx+"%":""}, ${S.pts} points.</p><a class="btn" href="#panel">Back to the progress page</a></div></div>`;S=null;window.scrollTo(0,0);return}
+ st.pts=(st.pts||0)+S.pts;
+ if(!S.rev){const p=st.done[S.n];st.done[S.n]={s:Math.max(p?p.s:0,sc),d,m:mins,n:(p?p.n:0)+1,mx:Math.max(p&&p.mx!=null?p.mx:0,S.mx||0)};
   S.l.w.forEach((_,i)=>{const id=S.n+"-"+i;if(!st.cards[id])st.cards[id]={b:1,due:addDays(d,1),miss:0}})}
  save();
  const l=S.l,nx=S.rev?0:curDay();
- app.innerHTML=`<div class="wrap" style="padding-top:24px"><div class="card" style="text-align:center"><span class="stamp">Completada</span>
- <h2>${S.rev?"Repaso terminado":"Lección "+S.n+": "+esc(l.t)}</h2><div class="fields" style="text-align:left"><div>Resultado<b>${sc}%</b></div><div>Tiempo<b>${mins} min</b></div><div>Racha<b>${streak()} ${streak()===1?"día":"días"}</b></div><div>Palabras aprendidas<b>${learned()}</b></div></div>
- <p class="note">${esc(st.name)}: ${sc>=85?"Excelente trabajo. Mañana sigue la siguiente lección.":sc>=65?"Buen trabajo. Las palabras difíciles regresarán en tu repaso.":"Es normal al principio. Si quieres, repite esta lección mañana antes de seguir."}</p></div>
+ app.innerHTML=`<div class="wrap" style="padding-top:24px"><div class="card" style="text-align:center"><span class="stamp">${S.mx>=80?"Dominada":"Completada"}</span>
+ <h2>${S.rev?"Repaso terminado":"Lección "+S.n+": "+esc(l.t)}</h2><div class="fields" style="text-align:left"><div>Prueba final<b>${S.mx!=null?S.mx+"%":"—"}</b></div><div>Puntos ganados<b>+${S.pts}</b></div><div>Racha<b>${streak()} ${streak()===1?"día":"días"}</b></div><div>Nivel<b>${lvl(st.pts)}</b></div></div>
+ ${lvl(st.pts)>lv0?`<div class="fb ok" style="text-align:left"><b>¡Subiste al nivel ${lvl(st.pts)}!</b> Llevas ${st.pts.toLocaleString("es-MX")} puntos.</div>`:""}
+ <p class="note">${esc(st.name)}: ${S.rev?"Buen repaso.":S.mx>=80?"Dominaste esta lección. Mañana sigue la siguiente.":"Terminaste la lección, pero la prueba final quedó abajo de 80%. Te recomiendo repetirla mañana antes de seguir: es la manera más rápida de avanzar."}${stb&&!S.rev?" Incluye "+stb+" puntos por tu racha.":""}</p></div>
  ${S.rev?"":`<div class="wife"><h3>${esc(st.name)}, practica con Julie (5 min)</h3><p class="note" style="margin:6px 0 0">Julie pregunta en inglés; tú contestas en inglés, sin ver la pantalla.</p><ol>${l.wf.map(w=>`<li><b>${esc(w[0])}</b><br>→ ${esc(w[1])} <span class="note">(${esc(w[2])})</span></li>`).join("")}</ol></div>`}
  <div style="margin-top:16px"><button class="btn" data-act="home">Terminar</button></div></div>`;
  S=null;window.scrollTo(0,0)}
@@ -658,17 +757,29 @@ function panel(){
  const weak=Object.entries(st.cards).filter(([k,c])=>c.miss>0&&word(k)).sort((a,b)=>b[1].miss-a[1].miss).slice(0,8);
  const last=Object.keys(st.done).map(Number).sort((a,b)=>b-a)[0],wl=L[(last||1)-1];
  app.innerHTML=`<div class="top"><div class="pwrap"><h1>${st.name?esc(st.name)+"'s":"His"} English progress</h1><p>Lessons 1–14 · Everyday life and work English. Updates whenever he finishes a lesson.</p></div></div>
- <div class="pwrap"><div class="figs" style="margin-top:-44px"><div class="fig"><b>${sk}</b><span>day streak</span></div><div class="fig"><b>${done}/${L.length}</b><span>lessons done</span></div><div class="fig"><b>${tm}</b><span>minutes practiced</span></div><div class="fig"><b>${learned()}</b><span>words learned (of ${introduced} seen)</span></div></div>
+ <div class="pwrap"><div class="figs" style="margin-top:-44px"><div class="fig"><b>${sk}</b><span>day streak</span></div><div class="fig"><b>${done}/${L.length}</b><span>lessons done</span></div><div class="fig"><b>${tm}</b><span>minutes practiced</span></div><div class="fig"><b>${learned()}</b><span>words learned (of ${introduced} seen)</span></div></div><p class="note" style="margin:10px 0 0">Points: ${(st.pts||0).toLocaleString()} · Level ${lvl(st.pts||0)}</p>
  <div class="two" style="margin-top:14px"><div class="card" style="margin:0"><h3>Accuracy by skill</h3>${SK.map(([k,n])=>{const v=st.skills[k];const p=v&&v[1]?Math.round(v[0]/v[1]*100):null;return `<div class="meter"><span>${n}</span><span class="tr"><i style="width:${p||0}%"></i></span><b>${p==null?"—":p+"%"}</b></div>`}).join("")}<p class="note">Speaking is checked with the iPhone's dictation, so a low score can mean a noisy room, not only pronunciation.</p></div>
  <div class="card" style="margin:0"><h3>Last 14 days</h3><div class="days">${days.map(([d,m])=>`<div class="${m>=15?"a":m>0?"h":""}" title="${d}: ${m} min"></div>`).join("")}</div><div class="dl"><span>2 weeks ago</span><span>today</span></div><p class="note">Green = 15+ minutes. Light blue = some practice. Grey = none.</p>
  <h3 style="margin-top:16px">Sentences he's still practicing out loud</h3>${(()=>{const s=Object.entries(st.say||{}).filter(([k,c])=>(c.b||1)<3).sort((a,b)=>b[1].miss-a[1].miss).slice(0,6);return s.length?`<table><tbody>${s.map(([k,c])=>`<tr><td>${esc(k)}</td><td class="r">${c.miss}×</td></tr>`).join("")}</tbody></table>`:`<p class="note">None right now.</p>`})()}
  <h3 style="margin-top:16px">Words he misses most</h3>${weak.length?`<table><tbody>${weak.map(([k,c])=>{const w=word(k);return `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="r">${c.miss}×</td></tr>`}).join("")}</tbody></table>`:`<p class="note">None yet.</p>`}</div></div>
  <div class="card"><h3>Practice together (5 minutes)</h3><p class="note">From ${last?"lesson "+last+": "+esc(wl.te):"lesson 1"}. You ask in English; he answers in English without looking at the phone. If he's stuck, give the first word, not the Spanish.</p><table class="stack"><thead><tr><th>You say</th><th>He answers</th></tr></thead><tbody>${wl.wf.map(w=>`<tr><td>${esc(w[0])}</td><td><b>${esc(w[1])}</b></td></tr>`).join("")}</tbody></table></div>
- <div class="card"><h3>Lessons</h3><table class="stack"><thead><tr><th>#</th><th>Lesson</th><th class="r">Best score</th><th class="r">Last done</th></tr></thead><tbody>${L.map((l,i)=>{const d=st.done[i+1];return `<tr><td>${i+1}</td><td>${esc(l.te)}</td><td class="r">${d?d.s+"%":"—"}</td><td class="r">${d?d.d:"—"}</td></tr>`}).join("")}</tbody></table></div>
+ <div class="card"><h3>Lessons</h3><p class="note">Final check = the end-of-lesson mastery quiz (80% or more = mastered). Use <b>Preview</b> to read a lesson's full content, or <b>Try it</b> to go through it yourself. Nothing you do there is saved to his progress.</p><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Lesson</th><th class="r">Final check</th><th class="r">Last done</th><th>Preview</th></tr></thead><tbody>${L.map((l,i)=>{const d=st.done[i+1];return `<tr><td>${i+1}</td><td>${esc(l.te)}</td><td class="r">${d?(d.mx!=null?d.mx+"%"+(d.mx>=80?" ✓":""):"—"):"—"}</td><td class="r">${d?d.d:"—"}</td><td><a href="#preview-${i+1}">Preview</a> · <button class="x" style="min-height:32px;padding:0" data-act="tryp" data-n="${i+1}">Try it</button></td></tr>`}).join("")}</tbody></table></div></div>
  <div class="card"><h3>Settings</h3><label for="nm" class="note">His name (shown on his home screen)</label><input class="in" id="nm" value="${esc(st.name)}" maxlength="30" style="margin-top:6px">
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="savename">Save name</button><button class="btn sm alt" data-act="copy">Copy progress report</button><button class="btn sm alt" data-act="reset">Reset all progress</button></div>
  <p class="note" id="msg">${sync==="db"?"Progress syncs between his phone and yours.":"Progress is saved on this device only."}</p></div>
  <a class="btn alt" href="#">Back to his lessons</a></div>`;}
+function preview(n){const l=L[n-1];if(!l){panel();return}const s=SND[n];
+ const sec=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
+ app.innerHTML=`<div class="top"><div class="pwrap"><h1>Lesson ${n}: ${esc(l.te)}</h1><p>${esc(l.t)} · preview for Julie (nothing here changes his progress)</p></div></div>
+ <div class="pwrap" style="margin-top:-40px">
+ ${l.w.length?sec("New words ("+l.w.length+")",`<div>${l.w.map(w=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(w[0])}</b> = ${esc(w[1])} <span class="note">· sounds like «${esc(PRN[w[0]]||"")}»</span>${COG[w[0]]?` <span class="tag ${COG[w[0]][0]==="c"?"ok":"go"}">${COG[w[0]][0]==="c"?"Cognate":"False friend"}: ${esc(COG[w[0]][1])}</span>`:""}<div class="note">${esc(w[2])}</div></div>`).join("")}</div>`):""}
+ ${s?sec("Sound: "+esc(s.t),`<p>${esc(s.p)}</p><p>${s.pr.map(p=>esc(p[0]+" / "+p[1])).join(" · ")}</p>`):""}
+ ${sec("Grammar: "+esc(l.g.t),l.g.p.map(p=>`<p>${esc(p)}</p>`).join("")+`<ul>${l.g.ex.map(e=>`<li>${esc(e[0])} – ${esc(e[1])}</li>`).join("")}</ul><p class="note">Tip: ${esc(l.tip)}</p>`)}
+ ${sec("Speaking sentences",`<ul>${l.sp.map(p=>`<li><b>${esc(p[0])}</b> – ${esc(p[1])}</li>`).join("")}</ul>`)}
+ ${sec("Conversation with: "+esc(l.d.who),`<ol>${l.d.l.map(x=>Array.isArray(x)?`<li>${esc(x[0])}</li>`:`<li><b>He says:</b> ${esc(x.o[0])} <span class="note">(prompt: ${esc(x.i)})</span></li>`).join("")}</ol>`)}
+ ${sec("Reading: "+esc(l.r.h),`<div class="doc">${l.r.x.map(x=>`<div>${esc(x)}</div>`).join("")}</div><ol>${l.r.q.map(q=>`<li>${esc(q[0])} <b>${esc(q[2][0])}</b></li>`).join("")}</ol>`)}
+ ${sec("Practice with Julie",`<ul>${l.wf.map(w=>`<li>${esc(w[0])} → <b>${esc(w[1])}</b></li>`).join("")}</ul>`)}
+ <div class="row" style="margin-top:16px"><button class="btn" data-act="tryp" data-n="${n}">Try this lesson (nothing is saved)</button><a class="btn alt" href="#panel">Back to progress</a></div></div>`}
 function report(){const v=k=>{const s=st.skills[k];return s&&s[1]?Math.round(s[0]/s[1]*100)+"%":"—"};
  return `English progress – ${today()}\nStreak: ${streak()} days\nLessons: ${Object.keys(st.done).length}/${L.length}\nMinutes: ${totalMin()}\nWords learned: ${learned()}\nListening ${v("listen")} · Speaking ${v("speak")} · Reading ${v("read")} · Grammar ${v("grammar")}`}
 function dialog(html){modal.innerHTML=`<div class="modal"><div class="card">${html}</div></div>`}
@@ -689,14 +800,23 @@ const act={
   S.ph="quiz";S.items=shuf(l.w.map((w,i)=>[w,i])).slice(0,6).map(([w,i])=>{const m=mk(w[1],shuf(l.w.filter(x=>x!==w)).slice(0,2).map(x=>x[1]));return{en:w[0],id:S.n+"-"+i,o:m.o,a:m.a}});S.ii=0;S.pk=null;render()},
  gquiz:()=>{S.ph="quiz";S.items=S.l.g.q.map(q=>{const m=mk(q[1][0],q[1].slice(1));return{q:q[0],o:m.o,a:m.a,why:q[2]}});S.ii=0;S.pk=null;render()},
  pick:b=>{if(S.pk!=null)return;const it=S.items[S.ii];S.pk=+b.dataset.i;const ok=S.pk===it.a,k=S.steps[S.i];
+  if(k==="spot"&&ok&&Date.now()-S.t1<8000)addPts(5);if(k==="master"){S.mc[1]++;if(ok)S.mc[0]++}if((k==="spot"||k==="sound")&&it.au)say(it.au);
   rec(k==="words"?"words":k,ok);if(k==="words"&&!ok&&it.id){const cd=st.cards[it.id];if(cd)cd.miss=(cd.miss||0)+1;S.miss=(S.miss||[]).concat(it.id)}
   if(k==="listen"||k==="words")say(it.au||it.en);render()},
- qnext:()=>{S.ii++;S.pk=null;if(S.ii>=S.items.length){if(S.steps[S.i]==="words"){S.ph="done"}next()}else render()},
+ qnext:()=>{const k=S.steps[S.i];S.ii++;S.pk=null;S.t1=Date.now();
+  if(S.ii>=S.items.length){if(k==="sound"){S.ph="say";resetSay();render();return}if(k==="master"){mDone();return}next()}
+  else if(k==="master"&&S.items[S.ii].say){resetSay();render()}else render()},
+ sndq:()=>{S.ph="quiz";render()},
+ sndnext:()=>{if(S.tried)rec("sound",S.pass&&!S.failed);S.si++;resetSay();if(S.si>=S.sayq.length)next();else render()},
+ mnext:()=>{const it=S.items[S.ii];S.mc[1]++;if(S.res&&S.res.ok&&S.tries===1){S.mc[0]++;rec("master",true)}else rec("master",false);if(S.res&&!S.res.ok&&!S.pv)addSay(it.say,it.es);mDone()},
+ skip:()=>{if(S&&S.pv)next()},
+ tryp:b=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}start(+b.dataset.n,false,true)},
  check:()=>{const el=document.getElementById("said"),txt=((el&&el.value)||"").trim();S.said=txt;
   if(!txt){S.srErr=S.dict?"Primero toca «Hablar» y di la frase.":"Primero toca el cuadro y di la frase con el micrófono del teclado.";render();return}
   S.srErr="";const k=S.steps[S.i];
   if(k==="speak"&&S.drill){const d=S.drill,w=d.w[d.i],g=norm(txt);d.res={ok:norm(w).every(p=>g.includes(p)),txt};d.tries++;if(d.res.ok)say(w);render();return}
-  let target;if(k==="speak")target=S.l.sp[S.pi][0];else if(k==="dialog")target=S.l.d.l[S.di].o[0];else if(k==="review")target=S.q[S.qi].sp;else return;
+  if(k==="sound"){const w=S.sayq[S.si],g=norm(txt);const ok=g.includes(w.toLowerCase())||g.includes(norm(w)[0]);S.res={ok,txt};S.tries++;if(!S.tried)S.tried=true;if(ok){S.pass=true;say(w)}else S.failed=true;render();return}
+  let target;if(k==="master")target=S.items[S.ii].say;else if(k==="speak")target=S.l.sp[S.pi][0];else if(k==="dialog")target=S.l.d.l[S.di].o[0];else if(k==="review")target=S.q[S.qi].sp;else return;
   const r=grade(target,txt);S.res=r;S.tries++;if(!S.tried){S.tried=true;S.firstOk=r.ok&&!S.hint}
   if(r.ok){S.pass=true;say(target)}else{S.failed=true;if(k==="dialog"){S.first=false;if(S.tries>=2)S.reveal=true}}
   render()},
@@ -745,8 +865,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 document.addEventListener("input",e=>{if(e.target.id==="said"&&S)S.said=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="said"){e.preventDefault();act.check()}if(e.key==="Enter"&&e.target.id==="nm0"){e.preventDefault();act.setname()}});
 const HELP=[
-["Una lección al día","Cada lección dura de 20 a 25 minutos. Si un día tienes poco tiempo, haz por lo menos el repaso. Lo importante es no perder la racha."],
-["Las partes de cada lección","<ul class='notes'><li><b>Repaso</b>: palabras y frases que ya viste, para que no se olviden.</li><li><b>Palabras nuevas</b>: escucha y repite.</li><li><b>Gramática</b>: una regla, explicada en español.</li><li><b>Escuchar</b>: entiende frases sin leerlas.</li><li><b>Hablar</b>: di frases en voz alta.</li><li><b>Conversación</b>: una situación real; tú contestas en inglés.</li><li><b>Lectura</b>: un mensaje, menú o documento de la vida real.</li></ul>"],
+["Una lección al día","Cada lección dura de 25 a 30 minutos. Si un día tienes poco tiempo, haz por lo menos el repaso. Lo importante es no perder la racha."],
+["Las partes de cada lección","<ul class='notes'><li><b>Repaso</b>: palabras y frases que ya viste, para que no se olviden.</li><li><b>Palabras nuevas</b>: escucha y repite. Cada palabra dice cómo se pronuncia y si es un <b>cognado</b> (se parece al español) o un <b>falso amigo</b> (parece, pero significa otra cosa).</li><li><b>Sonido</b>: un sonido del inglés que no existe en español, con pares de palabras.</li><li><b>Gramática</b>: una regla, explicada en español.</li><li><b>Escuchar</b>: entiende frases sin leerlas.</li><li><b>Hablar</b>: di frases en voz alta.</li><li><b>Conversación</b>: una situación real; tú contestas en inglés.</li><li><b>Lectura</b>: un mensaje, menú o documento de la vida real.</li><li><b>Preguntas relámpago</b>: preguntas rápidas de cognados y vocabulario.</li><li><b>Prueba final</b>: 9 preguntas. Con 80% o más, la lección queda <b>dominada</b>.</li></ul>"],
+["Puntos y niveles","Ganas puntos por cada respuesta correcta: 10 por pregunta, 15 por hablar bien al primer intento, 5 extra en las preguntas relámpago si contestas en menos de 8 segundos, 50 por dominar la prueba final y 50 más si sacas 100%. También ganas puntos por tu racha de días. Con los puntos subes de nivel."],
+["Cognados: tu ventaja","Miles de palabras se parecen en inglés y español. Aprende los patrones: <b>-ción → -tion</b> (información → information), <b>-dad → -ty</b> (universidad → university), <b>-mente → -ly</b> (generalmente → generally), <b>-oso → -ous</b> (famoso → famous). Cuidado con los <b>falsos amigos</b>: embarrassed no es embarazada, library no es librería, exit no es éxito."],
 ["Cómo hablar con la app","Toca <b>«Hablar»</b> y di la frase. La primera vez el iPhone te pedirá permiso para usar el micrófono: elige <b>«Permitir»</b>. Si el botón no funciona, toca el cuadro de texto y usa el <b>micrófono del teclado</b>."],
 ["Cuando te equivocas","Equivocarse es parte de aprender. La app te muestra en <b>rojo</b> lo que faltó, en <b>amarillo</b> lo que está en otro orden, te explica el error en español y te deja practicar la palabra difícil. Las frases que fallas regresan en tu repaso hasta que te salgan bien."],
 ["Escuchar","Toca cualquier botón con bocina para escuchar. «Lento» lo repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio del iPhone. Con audífonos es más fácil."],
@@ -756,7 +878,7 @@ const HELP=[
 const helpHTML=()=>HELP.map(x=>`<div class="card"><h3>${x[0]}</h3><p style="margin:8px 0 0">${x[1]}</p></div>`).join("");
 function ayuda(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Ayuda</h1><p>Cómo usar Enséñame inglés.</p></div></div><div class="wrap" style="margin-top:-40px">${helpHTML()}<div style="margin-top:16px"><a class="btn" href="#">Volver a mis lecciones</a></div></div>`}
 const INTRO=[
-{t:"Así funciona",p:["Cada día haces <b>una lección de 20 a 25 minutos</b>.","Todas las instrucciones están en español. Lo que practicas está en inglés: palabras y frases para tu casa, tu familia, la tienda, el doctor, el teléfono y tu trabajo.","Cada lección tiene 7 partes: repaso, palabras nuevas, gramática, escuchar, hablar, conversación y lectura."]},
+{t:"Así funciona",p:["Cada día haces <b>una lección de 25 a 30 minutos</b>.","Todas las instrucciones están en español. Lo que practicas está en inglés: palabras y frases para tu casa, tu familia, la tienda, el doctor, el teléfono y tu trabajo.","Cada lección tiene partes cortas: repaso, palabras nuevas, sonido, gramática, escuchar, hablar, conversación y lectura, con preguntas relámpago en medio y una <b>prueba final</b>.","Ganas <b>puntos</b> por cada respuesta correcta y subes de nivel."]},
 {t:"Vas a hablar en voz alta",p:["Toca <b>«Hablar»</b> y di la frase. La primera vez el iPhone te pedirá permiso para el micrófono: elige <b>«Permitir»</b>.","Si te equivocas, la app te dice qué faltó y por qué, en español, y te ayuda a practicarlo. Equivocarse es parte de aprender.","Consejo: usa audífonos y habla con volumen normal, como si hablaras con una persona."]},
 {t:"Tu rutina",p:["Elige una <b>hora fija</b> cada día y pon una alarma en el iPhone.","Para tener la app a la mano: en Safari toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>.","Al final de cada lección, <b>practica 5 minutos con Julie</b>.","Si tienes dudas, abajo en la pantalla principal está la <b>Ayuda</b>."]}];
 function intro(){const i=Math.min(st.intro||0,INTRO.length-1),p=INTRO[i];
@@ -768,7 +890,7 @@ function welcome(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Enséñ
  <p>La app va a usar tu nombre en las lecciones y en las conversaciones.</p><label for="nm0" class="note">Tu nombre</label>
  <input class="in" id="nm0" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Por ejemplo: Juan">
  <p class="fb no" id="nmerr" hidden>Escribe tu nombre para empezar.</p><div style="margin-top:14px"><button class="btn" data-act="setname">Empezar</button></div></div></div></div>`}
-function route(){if(S)return;const hs=location.hash;if(hs==="#panel")panel();else if(hs==="#ayuda")ayuda();else if(!st.name)welcome();else if(!st.introDone)intro();else home();window.scrollTo(0,0)}
+function route(){if(S)return;const hs=location.hash;if(/^#preview-\d+$/.test(hs))preview(+hs.slice(9));else if(hs==="#panel")panel();else if(hs==="#ayuda")ayuda();else if(!st.name)welcome();else if(!st.introDone)intro();else home();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{if(S){S=null}route()});
 route();
 
