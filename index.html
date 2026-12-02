@@ -72,7 +72,9 @@ h1{font-size:clamp(32px,8vw,44px)}h2{font-size:28px}h3{font-size:22px}
 .fb{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:15px}.fb.ok{background:var(--okb);color:var(--ok)}.fb.no{background:var(--badb);color:var(--bad)}
 .gram p{margin:0 0 10px}.gram ul{margin:0 0 10px;padding-left:20px}
 input.in{width:100%;font:500 18px Barlow;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);margin-top:12px}
-.wd{display:inline-block;padding:1px 6px;border-radius:5px;margin:2px 2px 0 0;font-weight:600}.wd.y{background:var(--okb);color:var(--ok)}.wd.n{background:var(--badb);color:var(--bad)}
+.wd{display:inline-block;padding:1px 6px;border-radius:5px;margin:2px 2px 0 0;font-weight:600}.wd.y{background:var(--okb);color:var(--ok)}.wd.n{background:var(--badb);color:var(--bad)}.wd.o{background:light-dark(#fff3d6,#3a2f12);color:light-dark(#8a5a00,#ffd27a)}
+.notes{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--ink)}.notes li{margin-bottom:4px}
+.tipw{background:var(--or2);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}.tipw b{font-family:"Barlow Condensed";font-size:17px}
 .chat{display:grid;gap:10px;margin-top:12px}
 .bub{max-width:88%;padding:10px 14px;border-radius:16px;font-size:16px}
 .bub .s{display:block;font-size:14px;opacity:.75;margin-top:2px}
@@ -411,7 +413,7 @@ const pad=n=>String(n).padStart(2,"0");
 const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ds(new Date());
 const addDays=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return ds(new Date(y,m-1,d+n))};
-const blank=()=>({v:1,name:"",done:{},cards:{},log:{},skills:{},updated:0});
+const blank=()=>({v:1,name:"",done:{},cards:{},say:{},log:{},skills:{},updated:0});
 let st=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.v)st=Object.assign(blank(),s)}catch(e){}
 let L=[];function build(){const n=JSON.stringify(st.name||"Alex").slice(1,-1);L=JSON.parse(JSON.stringify(L0).split("{N}").join(n))}
@@ -445,11 +447,69 @@ const avail=n=>n===1||isDone(n-1);
 const curDay=()=>{for(let n=1;n<=L.length;n++)if(!isDone(n))return n;return 0};
 function streak(){let d=today();if(!st.log[d])d=addDays(d,-1);let n=0;while(st.log[d]){n++;d=addDays(d,-1)}return n}
 const dueIds=()=>Object.keys(st.cards).filter(k=>st.cards[k].due<=today()&&word(k)).sort((a,b)=>st.cards[a].due<st.cards[b].due?-1:1);
+const dueSay=()=>Object.keys(st.say||{}).filter(k=>st.say[k].due<=today()).sort((a,b)=>st.say[a].due<st.say[b].due?-1:1);
+function addSay(en,es){st.say=st.say||{};const c=st.say[en];if(c){c.b=1;c.due=addDays(today(),1);c.miss=(c.miss||0)+1;c.es=es}else st.say[en]={es,b:1,due:addDays(today(),1),miss:1};save()}
 const learned=()=>Object.values(st.cards).filter(c=>c.b>=3).length;
 const totalMin=()=>Object.values(st.log).reduce((a,b)=>a+b,0);
 const wk=n=>n<=7?[1,2,3,4,5,6]:[8,9,10,11,12,13];
 const CON={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","it's":"it is","he's":"he is","she's":"she is","that's":"that is","there's":"there is","what's":"what is","i'll":"i will","you'll":"you will","we'll":"we will","he'll":"he will","don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","can't":"cannot","won't":"will not","ok":"okay","one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10","eleven":"11","twelve":"12"};
 const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean).flatMap(w=>(CON[w]||w).split(" "));
+
+const FILL=new Set(["uh","um","eh","ah","hmm","mm","er"]);
+const PRON=[[/^s[ptkclmnw]/,"Empieza directo con «s», sin «e» antes: «Spanish», no «Espanish»; «school», no «eschool»."],
+[/th/,"«th»: pon la punta de la lengua entre los dientes y sopla suave: the, three, thank you."],
+[/v/,"La «v» inglesa no es «b»: dientes de arriba sobre el labio de abajo, con voz: very, five, have."],
+[/sh/,"«sh» es suave, como cuando pides silencio («shhh»): she, shut, Spanish. No es «ch»."],
+[/ch/,"«ch» es como en «chico»: kitchen, check, chicken. No la hagas suave como «sh»."],
+[/ed$/,"-ed casi siempre suena como «t» o «d», sin vocal: fixed = «fikst», cleaned = «klind»."],
+[/^j|dge|ge$/,"La «j» inglesa suena como «dy» (como una «ll» fuerte): job, Jacob, June. No como la «j» española."],
+[/^h/,"La «h» inglesa sí suena, como una «j» muy suave: hello, house, hot water."],
+[/^w/,"La «w» suena como «gu» suave, con los labios redondos: work, water, wife, where."],
+[/ee|ea/,"«ee» y «ea» suenan como una «i» larga: need, leak, clean, three."],
+[/[tdkpgsz]$/,"Pronuncia la última consonante: «need», «work», «kids». En español casi no terminamos en consonante; en inglés sí se oye."]];
+function tipsFor(words){const out=[],used=new Set();for(const w0 of words){const w=w0.toLowerCase().replace(/[^a-z']/g,"");for(const [re,t] of PRON){if(re.test(w)&&!used.has(t)){used.add(t);out.push([w0,t]);break}}if(out.length>=2)break}return out}
+function explain(T,G,missing,extra){const n=[],add=s=>{if(!n.includes(s))n.push(s)},has=w=>G.includes(w),miss=w=>missing.includes(w);
+ if(["i","you","he","she","it","we","they"].some(miss))add("En inglés el sujeto (I, you, he, she, it, we, they) es obligatorio. En español se puede omitir; en inglés, no.");
+ if(["am","is","are"].some(miss))add("Falta el verbo to be (am / is / are). Ejemplo: «I from Mexico» ✗ → «I am from Mexico» ✓.");
+ missing.forEach(w=>{
+  if(/ed$/.test(w)){if(has(w.slice(0,-2))||has(w.slice(0,-1)))add("Es pasado: el verbo lleva -ed («"+w+"»). Pronuncia el final.")}
+  else if(/ing$/.test(w)){const b=w.slice(0,-3);if(has(b)||has(b+"e"))add("Para lo que pasa ahora se usa -ing: «"+w+"».")}
+  else if(/s$/.test(w)&&w.length>3){if(has(w.slice(0,-1))||has(w.replace(/ies$/,"y"))||has(w.replace(/es$/,"")))add("Fíjate en la -s final («"+w+"»): con he/she/it el verbo lleva -s, y los plurales también. Tiene que oírse.")}});
+ if(miss("for")&&has("since"))add("Para hablar de cuánto tiempo se usa «for»: for three days (no «since three days»).");
+ if(miss("to"))add("No olvides «to»: going to, need to, want to, go to the store.");
+ if(miss("a")||miss("an"))add("Falta «a» / «an» (un, una): I need a ladder, an apple.");
+ const noNote=has("no")&&!T.includes("no")&&miss("not");
+ if(["do","does","did"].some(miss)&&!noNote)add("Las preguntas y los negativos usan do / does / did: Do you have…? I don't understand.");
+ if(noNote)add("En inglés no se dice «no» antes del verbo: se dice don't / doesn't / not. «I no understand» ✗ → «I don't understand» ✓.");
+ extra.forEach(w=>{if(w==="the"||w==="a"||w==="an")add("Sobra «"+w+"». Aquí no se usa artículo en inglés (por ejemplo: from Mexico, at home, to work).")});
+ return n.slice(0,3)}
+function grade(target,said){
+ const disp=target.replace(/[.,!?¿¡;:–—]/g," ").split(/\s+/).filter(Boolean);
+ const T=[];disp.forEach((w,di)=>norm(w).forEach(x=>T.push({x,di})));
+ const NM=new Set(norm((st.name||"")+" julie jacob zoe"));let G=norm(said).filter(w=>!FILL.has(w));
+ const nameT=T.filter(t=>NM.has(t.x)),nameMissing=nameT.some(t=>!G.includes(t.x));
+ const n=T.length,m=G.length;
+ const dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=T[i].x===G[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const tm=new Array(n).fill(false),gm=new Array(m).fill(false);let i=0,j=0;
+ while(i<n&&j<m){if(T[i].x===G[j]){tm[i]=gm[j]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+ const ts=T.map((t,k)=>tm[k]||NM.has(t.x)?"y":"n");
+ T.forEach((t,k)=>{if(!tm[k]){const q=G.findIndex((g,jj)=>!gm[jj]&&g===t.x);if(q>=0){gm[q]=true;ts[k]="o"}}});
+ let extra=G.filter((g,jj)=>!gm[jj]);
+ if(nameMissing){let drop=2;extra=extra.filter(w=>!(drop>0&&!["the","a","an"].includes(w)&&drop--))}
+ const ws=disp.map((w,di)=>{const ks=T.map((t,k)=>t.di===di?k:-1).filter(k=>k>=0);return[w,ks.every(k=>ts[k]==="y")?"y":ks.some(k=>ts[k]==="n")?"n":"o"]});
+ const pc=n?Math.round(ts.filter(s=>s==="y").length/n*100):0,missing=T.filter((t,k)=>ts[k]==="n").map(t=>t.x),order=ts.includes("o");
+ const low=pc<50,notes=low?[]:explain(T.map(t=>t.x),G,missing,extra),missed=ws.filter(w=>w[1]==="n").map(w=>w[0]);
+ const ok=pc>=80&&!order&&!extra.length&&!notes.length;
+ return{ok,pc,ws,extra:low?[]:extra,order:low?false:order,notes,missed,low,target,tips:ok||low?[]:tipsFor(missed)}}
+window.__grade=grade;
+function resBlock(r){if(!r)return"";
+ return `<div class="fb ${r.ok?"ok":"no"}"><b>${r.ok?"¡Muy bien, "+esc(st.name)+"!":"Casi. Vamos a corregirlo."}</b> (${r.pc}%)
+ <div style="margin-top:6px">${r.ws.map(w=>`<span class="wd ${w[1]}">${esc(w[0])}</span>`).join(" ")}</div>
+ ${!r.ok?`<ul class="notes">${r.low?`<li>Faltan muchas palabras. Escucha la frase correcta y repítela completa, despacio.</li>`:r.missed.length?`<li>Rojo = no se escuchó. ${r.missed.length===1?"Escucha esa palabra":"Escucha esas palabras"} y repite.</li>`:""}${r.order?"<li>Amarillo = la palabra está, pero en otro orden. En inglés el orden es fijo: sujeto + verbo + lo demás.</li>":""}${r.extra.length?`<li>Dijiste palabras de más: ${r.extra.map(esc).join(", ")}.</li>`:""}${r.notes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div style="margin-top:8px">${sbtn(r.target,"Escuchar la frase correcta",1)}</div>`:""}</div>
+ ${r.tips.map(t=>`<div class="tipw"><b>${esc(t[0])}</b> · ${esc(t[1])} <span style="display:inline-block;margin-top:4px">${sbtn(t[0],"Escuchar lento",1)}</span></div>`).join("")}`}
+function micUI(ph){return `${S.dict?`<button class="btn" data-act="dict" style="margin-top:12px;background:${S.listening?"var(--badb)":"var(--gr)"};color:${S.listening?"var(--bad)":"var(--grt)"}">${S.listening?"Escuchando… toca para terminar":"Hablar"}</button>`:""}${S.srErr?`<div class="fb no">${esc(S.srErr)}</div>`:""}
+ <input class="in" id="said" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(ph||"Toca aquí y habla con el micrófono")}" value="${esc(S.said||"")}">`}
 
 const app=document.getElementById("app"),modal=document.getElementById("modal");
 let S=null; // session
@@ -461,18 +521,18 @@ function stepsFor(n){const l=L[n-1];return l.rv?["review","grammar","listen","sp
 function home(){
  const c=curDay(),sk=streak(),nm=st.name?", "+esc(st.name):"";
  let tk;
- if(c){const l=L[c-1],due=dueIds().length,stp=stepsFor(c);
+ if(c){const l=L[c-1],due=dueIds().length+dueSay().length,stp=stepsFor(c);
   tk=`<div class="ticket"><div class="hd"><span>Lección ${c} de ${L.length}</span><span>${l.rv?"Repaso":"Hoy"}</span></div><div class="bd">
   <h2>${esc(l.t)}</h2><div class="en">${esc(l.te)}</div>
   <div class="fields"><div>Tiempo<b>20–25 min</b></div><div>${l.rv?"Palabras a repasar":"Palabras nuevas"}<b>${l.rv?20:l.w.length}</b></div><div>Repaso pendiente<b>${l.rv?"—":due}</b></div><div>Racha<b>${sk} ${sk===1?"día":"días"}</b></div></div>
   <ul class="steps">${stp.map(s=>`<li><span class="box"></span>${STEPN[s]}</li>`).join("")}</ul>
   <button class="btn" data-act="start" data-n="${c}">Empezar lección</button></div></div>`;}
- else tk=`<div class="ticket"><div class="hd"><span>Semanas 1 y 2</span><span>Completadas</span></div><div class="bd"><h2>¡Terminaste las primeras 14 lecciones!</h2><p>Sigue con el repaso diario mientras llegan las lecciones de la semana 3.</p>${dueIds().length?`<button class="btn" data-act="revonly">Repasar ${dueIds().length} palabras</button>`:`<p class="note">No hay palabras pendientes de repaso hoy.</p>`}</div></div>`;
+ else tk=`<div class="ticket"><div class="hd"><span>Semanas 1 y 2</span><span>Completadas</span></div><div class="bd"><h2>¡Terminaste las primeras 14 lecciones!</h2><p>Sigue con el repaso diario mientras llegan las lecciones de la semana 3.</p>${dueIds().length+dueSay().length?`<button class="btn" data-act="revonly">Repasar ${dueIds().length+dueSay().length} palabras y frases</button>`:`<p class="note">No hay palabras pendientes de repaso hoy.</p>`}</div></div>`;
  app.innerHTML=`<div class="top"><div class="wrap"><h1>¡Hola${nm}!</h1><p>Inglés para la vida diaria y el trabajo.</p>
  <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} palabras aprendidas</span></div></div></div>
  <div class="wrap">${tk}
  <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)}${n===7||n===14?" · semana "+(n/7):""}</small></span>${dn?`<span class="tag ok">Hecha · ${dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
- <section class="sec howto"><h2>Cómo usar la app</h2><div class="card"><p><b>Una lección al día</b> (20–25 min). Si un día tienes poco tiempo, haz solo el repaso.</p><p><b>Di todo en voz alta.</b> Escuchar no basta: la boca también tiene que aprender.</p><p><b>Practica con Julie:</b> al final de cada lección hay 3 preguntas para contestar con ella, sin ver la pantalla.</p><p><b>Para hablar:</b> toca «Hablar» y di la frase; la app la revisa. La primera vez el iPhone pedirá permiso para el micrófono: elige «Permitir». Si algo falla, toca el cuadro de texto y usa el micrófono del teclado.</p><p><b>Abre la app siempre en Safari</b> (el ícono en tu pantalla de inicio la abre ahí).</p><p><b>Toca cualquier botón con bocina</b> para escuchar; «Lento» la repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio.</p><p class="note">Las palabras que fallas regresan en el repaso hasta que se quedan.</p></div></section>
+ <section class="sec howto"><h2>Cómo usar la app</h2><div class="card"><p><b>Una lección al día</b> (20–25 min). Si un día tienes poco tiempo, haz solo el repaso.</p><p><b>Di todo en voz alta.</b> Escuchar no basta: la boca también tiene que aprender.</p><p><b>Practica con Julie:</b> al final de cada lección hay 3 preguntas para contestar con ella, sin ver la pantalla.</p><p><b>Si te equivocas al hablar,</b> la app te dice qué faltó y por qué, te hace practicar la palabra difícil, y la frase regresa en tu repaso hasta que te salga bien.</p><p><b>Para hablar:</b> toca «Hablar» y di la frase; la app la revisa. La primera vez el iPhone pedirá permiso para el micrófono: elige «Permitir». Si algo falla, toca el cuadro de texto y usa el micrófono del teclado.</p><p><b>Abre la app siempre en Safari</b> (el ícono en tu pantalla de inicio la abre ahí).</p><p><b>Toca cualquier botón con bocina</b> para escuchar; «Lento» la repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio.</p><p class="note">Las palabras que fallas regresan en el repaso hasta que se quedan.</p></div></section>
  <section class="sec"><a class="btn alt" href="#panel">Panel para Julie (in English)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
 }
 
@@ -484,18 +544,20 @@ function begin(){const k=S.steps[S.i];if(!k)return finish();
  if(k==="review"){let ids;
   if(l.rv&&!S.rev){const pool=[];wk(S.n).forEach(d=>L[d-1].w.forEach((_,i)=>pool.push(d+"-"+i)));ids=shuf(pool).slice(0,20)}
   else ids=dueIds().slice(0,S.rev?30:15);
-  if(!ids.length){S.i++;return begin()}
-  S.q=ids.map((id,j)=>({id,m:j%2,again:0}));S.qi=0;S.flip=0}
+  const sps=dueSay().slice(0,S.rev?10:5);
+  if(!ids.length&&!sps.length){S.i++;return begin()}
+  S.q=ids.map((id,j)=>({id,m:j%2,again:0})).concat(sps.map(k=>({sp:k})));S.qi=0;S.flip=0;resetSay()}
  if(k==="words"){S.wi=0;S.ph="learn"}
  if(k==="grammar")S.ph="learn";
  if(k==="listen"){const ds_=l.rv?wk(S.n):[S.n],pool=[];ds_.forEach(d=>L[d-1].w.forEach(w=>pool.push([w[2],w[3]])));
   const pick=shuf(pool).slice(0,l.rv?6:5);
   S.items=pick.map(p=>{const m=mk(p[1],shuf(pool.filter(x=>x!==p)).slice(0,2).map(x=>x[1]));return{au:p[0],o:m.o,a:m.a}});S.ii=0;S.pk=null}
- if(k==="speak"){S.pi=0;S.res=null;S.pass=false;S.tried=false}
- if(k==="dialog"){S.di=0;S.hist=[];S.wrong=null;S.first=true;const sp=[];dAdv(sp);say(sp)}
+ if(k==="speak"){S.pi=0;S.drill=null;resetSay()}
+ if(k==="dialog"){S.di=0;S.hist=[];S.wrong=null;S.first=true;S.reveal=false;resetSay();const sp=[];dAdv(sp);say(sp)}
  if(k==="read"){S.items=l.r.q.map(q=>{const m=mk(q[2][0],q[2].slice(1));return{q:q[0],qe:q[1],o:m.o,a:m.a}});S.ii=0;S.pk=null}
  render()}
 function next(){S.i++;window.scrollTo(0,0);begin()}
+function resetSay(){S.res=null;S.said="";S.srErr="";S.pass=false;S.tried=false;S.failed=false;S.tries=0;S.hint=false}
 function dAdv(sp){const ls=S.l.d.l;while(S.di<ls.length&&Array.isArray(ls[S.di])){S.hist.push({th:1,en:ls[S.di][0],es:ls[S.di][1]});sp.push(ls[S.di][0]);S.di++}
  if(S.di<ls.length&&!ls[S.di]._m){const m=mk(ls[S.di].o[0],ls[S.di].o.slice(1));ls[S.di]._m=m}}
 
@@ -509,7 +571,13 @@ function quizBlock(it,prompt){const p=S.pk;
  ${p!=null?`<div class="fb ${p===it.a?"ok":"no"}">${p===it.a?"¡Correcto, "+esc(st.name)+"!":"La respuesta es: "+esc(it.o[it.a])}${it.why?" "+esc(it.why):""}</div>${it.after||""}<div style="margin-top:14px"><button class="btn" data-act="qnext">Siguiente</button></div>`:""}`}
 
 function render(){const k=S.steps[S.i],l=S.l;
- if(k==="review"){const c=S.q[S.qi],w=word(c.id),en=w[0],es=w[1];
+ if(k==="review"&&S.q[S.qi].sp){const c=S.q[S.qi],en=c.sp,it=st.say[en]||{es:""};
+  shell(`<div class="inst">Frase para practicar en voz alta. Lee el español y <b>dila en inglés</b>. Primero intenta sin ayuda.</div>
+  <div class="card"><div class="note">${S.qi+1} de ${S.q.length} · Hablar</div><h2 style="margin-top:6px">${esc(it.es)}</h2>
+  ${S.hint||S.res?`<div class="ex"><div class="e">${esc(en)}</div><div style="margin-top:6px">${sbtn(en)}${sbtn(en,"Lento",1)}</div></div>`:`<button class="x" data-act="hint">Ver la frase en inglés</button>`}
+  ${micUI()}${resBlock(S.res)}
+  <div class="row" style="margin-top:14px">${S.res?`<button class="btn alt" data-act="retry">Intentar otra vez</button><button class="btn" data-act="rnext">Siguiente</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div></div>`)}
+ else if(k==="review"){const c=S.q[S.qi],w=word(c.id),en=w[0],es=w[1];
   shell(`<div class="inst">${c.m?"Lee el español y <b>di la palabra en inglés en voz alta</b>. Luego revisa.":"Escucha y lee la palabra. <b>¿Qué significa?</b> Piénsalo y luego revisa."}</div>
   <div class="card"><div class="note">${S.qi+1} de ${S.q.length}</div>
   ${c.m?`<div class="big">${esc(es)}</div>`:`<div class="big">${esc(en)}</div>${sbtn(en)}`}
@@ -521,6 +589,7 @@ function render(){const k=S.steps[S.i],l=S.l;
    shell(`<div class="inst">Escucha cada palabra y <b>repítela en voz alta 2 veces</b>. Luego lee el ejemplo en voz alta.</div>
    <div class="card"><div class="note">Palabra ${S.wi+1} de ${l.w.length}</div><div class="big">${esc(w[0])}</div><div class="en">${esc(w[1])}</div>
    <div class="row" style="margin-top:10px">${sbtn(w[0])}${sbtn(w[0],"Lento",1)}</div>
+   ${(()=>{const t=tipsFor(w[0].split(/[\s\/()]+/).filter(x=>x.length>1));return t.length?`<div class="tipw"><b>Sonido difícil: ${esc(t[0][0])}</b> · ${esc(t[0][1])}</div>`:""})()}
    <div class="ex"><div class="e">${esc(w[2])}</div><div class="s">${esc(w[3])}</div><div style="margin-top:8px">${sbtn(w[2],"Escuchar ejemplo")}</div></div>
    <div class="row" style="margin-top:18px">${S.wi?`<button class="btn alt" data-act="wprev">Anterior</button>`:""}<button class="btn" data-act="wnext">${S.wi<l.w.length-1?"Siguiente palabra":"Comprobar"}</button></div></div>`)}
   else{const it=S.items[S.ii];
@@ -535,18 +604,29 @@ function render(){const k=S.steps[S.i],l=S.l;
   it.after=`<div class="ex"><div class="e">${esc(it.au)}</div></div>`;
   shell(`<div class="inst">Escucha la frase (puedes repetirla) y elige qué significa. No hay texto en inglés: solo tus oídos.</div>
   <div class="card"><div class="note">${S.ii+1} de ${S.items.length}</div>${quizBlock(it,`<div class="row">${sbtn(it.au,"Escuchar frase")}${sbtn(it.au,"Lento",1)}</div>`)}</div>`)}
+ else if(k==="speak"&&S.drill){const d=S.drill,w=d.w[d.i],t=tipsFor([w]),r=d.res;
+  shell(`<div class="inst">Vamos a practicar ${d.w.length===1?"la palabra que faltó":"las palabras que faltaron"}. Escucha despacio y dila sola.</div>
+  <div class="card"><div class="note">Palabra ${d.i+1} de ${d.w.length}</div><div class="big">${esc(w)}</div>
+  <div class="row" style="margin-top:10px">${sbtn(w,"Lento",1)}${sbtn(w)}</div>${t.length?`<div class="tipw">${esc(t[0][1])}</div>`:""}
+  ${micUI("Toca aquí y di la palabra")}
+  ${r?`<div class="fb ${r.ok?"ok":"no"}">${r.ok?"¡Eso es!":"Todavía no. Escucha otra vez, despacio, y repite."}${r.txt?` (Se escuchó: «${esc(r.txt)}»)`:""}</div>`:""}
+  <div class="row" style="margin-top:14px">${r&&(r.ok||d.tries>=2)?`<button class="btn" data-act="dnext">${d.i<d.w.length-1?"Siguiente palabra":"Ahora la frase completa"}</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div></div>`)}
  else if(k==="speak"){const p=l.sp[S.pi],r=S.res;
   shell(`<div class="inst">1. Escucha. 2. Repítela en voz alta. 3. ${S.dict?"Toca <b>«Hablar»</b> y dila. Si no funciona, toca el cuadro y usa el <b>micrófono del teclado</b>.":"Toca el cuadro y usa el <b>micrófono del teclado</b> para decirla."}</div>
-  <div class="card"><div class="note">Frase ${S.pi+1} de ${l.sp.length}</div><h2 style="margin-top:6px">${esc(p[0])}</h2><div class="en">${esc(p[1])}</div>
-  <div class="row" style="margin-top:10px">${sbtn(p[0])}${sbtn(p[0],"Lento",1)}</div>${S.dict?`<button class="btn" data-act="dict" style="margin-top:12px;background:${S.listening?"var(--badb)":"var(--gr)"};color:${S.listening?"var(--bad)":"var(--grt)"}">${S.listening?"Escuchando… toca para terminar":"Hablar"}</button>`:""}${S.srErr?`<div class="fb no">${esc(S.srErr)}</div>`:""}
-  <input class="in" id="said" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Toca aquí y habla con el micrófono" value="${esc(S.said||"")}">
-  ${r?`<div class="fb ${r.ok?"ok":"no"}">${r.ok?"¡Muy bien, "+esc(st.name)+"!":"Casi. Las palabras en rojo no se escucharon. Inténtalo otra vez."} (${r.pc}%)<div style="margin-top:6px">${r.ws.map(w=>`<span class="wd ${w[1]?"y":"n"}">${esc(w[0])}</span>`).join(" ")}</div></div>`:""}
-  <div class="row" style="margin-top:14px">${r&&!r.ok?`<button class="btn alt" data-act="pskip">Siguiente</button>`:""}${r&&r.ok?`<button class="btn" data-act="pnext">Siguiente</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div>
-  ${!r?`<button class="x" data-act="pskip" style="margin-top:8px">No puedo hablar ahora</button>`:""}</div>`)}
+  <div class="card"><div class="note">Frase ${S.pi+1} de ${l.sp.length}${S.afterDrill?" · Ahora la frase completa":""}</div><h2 style="margin-top:6px">${esc(p[0])}</h2><div class="en">${esc(p[1])}</div>
+  <div class="row" style="margin-top:10px">${sbtn(p[0])}${sbtn(p[0],"Lento",1)}</div>
+  ${micUI()}${resBlock(r)}
+  <div class="row" style="margin-top:14px">${!r?`<button class="btn" data-act="check">Revisar</button>`:r.ok?`<button class="btn" data-act="pnext">Siguiente</button>`:`${r.missed.length?`<button class="btn" data-act="drill">Practicar ${r.missed.length===1?"la palabra en rojo":"las palabras en rojo"}</button>`:""}<button class="btn alt" data-act="retry">Intentar otra vez</button>`}</div>
+  ${!r?`<button class="x" data-act="pskip" style="margin-top:8px">No puedo hablar ahora</button>`:!r.ok?`<button class="x" data-act="pskip" style="margin-top:8px">Pasar a la siguiente (se repasará después)</button>`:""}</div>`)}
  else if(k==="dialog"){const ls=l.d.l,cur=ls[S.di];
-  shell(`<div class="inst">Conversación con: <b>${esc(l.d.who)}</b>. Lee lo que tienes que decir en español y elige la frase correcta en inglés. Luego <b>dila en voz alta</b>.</div>
+  shell(`<div class="inst">Conversación con: <b>${esc(l.d.who)}</b>. Lee lo que tienes que decir en español y <b>dilo en inglés</b>. Si te atoras, puedes ver opciones.</div>
   <div class="chat">${S.hist.map((h,j)=>`<div class="bub ${h.th?"th":"me"}">${esc(h.en)}<span class="s">${esc(h.es)}</span><button data-act="sayh" data-i="${j}">Escuchar</button></div>`).join("")}</div>
-  ${cur?`<div class="card"><div class="kicker" style="margin:0">Tu turno</div><p style="margin:4px 0 0">${esc(cur.i)}</p><div class="opts">${cur._m.o.map((o,i)=>`<button class="opt ${S.wrong===i?"w":""}" data-act="dpick" data-i="${i}">${esc(o)}</button>`).join("")}</div>${S.wrong!=null?`<div class="fb no">Esa no es. Lee otra vez lo que quieres decir y prueba de nuevo.</div>`:""}</div>`
+  ${cur?`<div class="card"><div class="kicker" style="margin:0">Tu turno</div><p style="margin:4px 0 0"><b>${esc(cur.i)}</b></p>
+  ${S.res&&S.res.ok?`${resBlock(S.res)}<div style="margin-top:14px"><button class="btn" data-act="dgo">Continuar</button></div>`:`
+  <p class="note" style="margin:6px 0 0">Dilo en inglés con «Hablar». Si no sabes cómo, toca «Ver opciones».</p>
+  ${micUI("Toca aquí y dilo en inglés")}${resBlock(S.res)}
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="check">Revisar</button>${S.reveal?"":`<button class="btn alt" data-act="reveal">Ver opciones</button>`}</div>
+  ${S.reveal?`<p class="note" style="margin:14px 0 0">Elige la correcta, ${S.dict?"o dila con «Hablar»":"o dila"}:</p><div class="opts">${cur._m.o.map((o,i)=>`<button class="opt ${S.wrong===i?"w":""}" data-act="dpick" data-i="${i}">${esc(o)}</button>`).join("")}</div>${S.wrong!=null?`<div class="fb no">Esa no es. Lee otra vez lo que quieres decir y prueba de nuevo.</div>`:""}`:""}`}</div>`
   :`<div style="margin-top:16px"><button class="btn alt" data-act="replay">Escuchar toda la conversación</button></div><div style="margin-top:10px"><button class="btn" data-act="next">Siguiente</button></div>`}`)}
  else if(k==="read"){const r=l.r,it=S.items[S.ii];
   shell(`<div class="inst">Lee el documento con calma. Si no entiendes una palabra, tócalo para escucharlo. Luego contesta.</div>
@@ -580,7 +660,8 @@ function panel(){
  app.innerHTML=`<div class="top"><div class="pwrap"><h1>${st.name?esc(st.name)+"'s":"His"} English progress</h1><p>Lessons 1–14 · Everyday life and work English. Updates whenever he finishes a lesson.</p></div></div>
  <div class="pwrap"><div class="figs" style="margin-top:-44px"><div class="fig"><b>${sk}</b><span>day streak</span></div><div class="fig"><b>${done}/${L.length}</b><span>lessons done</span></div><div class="fig"><b>${tm}</b><span>minutes practiced</span></div><div class="fig"><b>${learned()}</b><span>words learned (of ${introduced} seen)</span></div></div>
  <div class="two" style="margin-top:14px"><div class="card" style="margin:0"><h3>Accuracy by skill</h3>${SK.map(([k,n])=>{const v=st.skills[k];const p=v&&v[1]?Math.round(v[0]/v[1]*100):null;return `<div class="meter"><span>${n}</span><span class="tr"><i style="width:${p||0}%"></i></span><b>${p==null?"—":p+"%"}</b></div>`}).join("")}<p class="note">Speaking is checked with the iPhone's dictation, so a low score can mean a noisy room, not only pronunciation.</p></div>
- <div class="card" style="margin:0"><h3>Last 14 days</h3><div class="days">${days.map(([d,m])=>`<div class="${m>=15?"a":m>0?"h":""}" title="${d}: ${m} min"></div>`).join("")}</div><div class="dl"><span>2 weeks ago</span><span>today</span></div><p class="note">Dark orange = 15+ minutes. Light = some practice. Grey = none.</p>
+ <div class="card" style="margin:0"><h3>Last 14 days</h3><div class="days">${days.map(([d,m])=>`<div class="${m>=15?"a":m>0?"h":""}" title="${d}: ${m} min"></div>`).join("")}</div><div class="dl"><span>2 weeks ago</span><span>today</span></div><p class="note">Green = 15+ minutes. Light blue = some practice. Grey = none.</p>
+ <h3 style="margin-top:16px">Sentences he's still practicing out loud</h3>${(()=>{const s=Object.entries(st.say||{}).filter(([k,c])=>(c.b||1)<3).sort((a,b)=>b[1].miss-a[1].miss).slice(0,6);return s.length?`<table><tbody>${s.map(([k,c])=>`<tr><td>${esc(k)}</td><td class="r">${c.miss}×</td></tr>`).join("")}</tbody></table>`:`<p class="note">None right now.</p>`})()}
  <h3 style="margin-top:16px">Words he misses most</h3>${weak.length?`<table><tbody>${weak.map(([k,c])=>{const w=word(k);return `<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="r">${c.miss}×</td></tr>`}).join("")}</tbody></table>`:`<p class="note">None yet.</p>`}</div></div>
  <div class="card"><h3>Practice together (5 minutes)</h3><p class="note">From ${last?"lesson "+last+": "+esc(wl.te):"lesson 1"}. You ask in English; he answers in English without looking at the phone. If he's stuck, give the first word, not the Spanish.</p><table class="stack"><thead><tr><th>You say</th><th>He answers</th></tr></thead><tbody>${wl.wf.map(w=>`<tr><td>${esc(w[0])}</td><td><b>${esc(w[1])}</b></td></tr>`).join("")}</tbody></table></div>
  <div class="card"><h3>Lessons</h3><table class="stack"><thead><tr><th>#</th><th>Lesson</th><th class="r">Best score</th><th class="r">Last done</th></tr></thead><tbody>${L.map((l,i)=>{const d=st.done[i+1];return `<tr><td>${i+1}</td><td>${esc(l.te)}</td><td class="r">${d?d.s+"%":"—"}</td><td class="r">${d?d.d:"—"}</td></tr>`}).join("")}</tbody></table></div>
@@ -611,17 +692,28 @@ const act={
   rec(k==="words"?"words":k,ok);if(k==="words"&&!ok&&it.id){const cd=st.cards[it.id];if(cd)cd.miss=(cd.miss||0)+1;S.miss=(S.miss||[]).concat(it.id)}
   if(k==="listen"||k==="words")say(it.au||it.en);render()},
  qnext:()=>{S.ii++;S.pk=null;if(S.ii>=S.items.length){if(S.steps[S.i]==="words"){S.ph="done"}next()}else render()},
- check:()=>{const el=document.getElementById("said"),txt=(el&&el.value)||"";S.said=txt;
-  const tg=norm(S.l.sp[S.pi][0]),got=norm(txt),bag={};got.forEach(w=>bag[w]=(bag[w]||0)+1);
-  const disp=S.l.sp[S.pi][0].replace(/[.,!?]/g,"").split(/\s+/);let hit=0;
-  const ws=disp.map(w=>{const parts=norm(w);const ok=parts.every(p=>bag[p]>0);if(ok)parts.forEach(p=>bag[p]--);return[w,ok]});
-  hit=ws.filter(w=>w[1]).length;const pc=Math.round(hit/ws.length*100);
-  S.res={ok:pc>=80,pc,ws};if(S.res.ok)S.pass=true;S.tried=true;render()},
- pnext:()=>{rec("speak",S.pass);adv()},
- pskip:()=>{if(S.tried)rec("speak",S.pass);adv()},
+ check:()=>{const el=document.getElementById("said"),txt=((el&&el.value)||"").trim();S.said=txt;
+  if(!txt){S.srErr=S.dict?"Primero toca «Hablar» y di la frase.":"Primero toca el cuadro y di la frase con el micrófono del teclado.";render();return}
+  S.srErr="";const k=S.steps[S.i];
+  if(k==="speak"&&S.drill){const d=S.drill,w=d.w[d.i],g=norm(txt);d.res={ok:norm(w).every(p=>g.includes(p)),txt};d.tries++;if(d.res.ok)say(w);render();return}
+  let target;if(k==="speak")target=S.l.sp[S.pi][0];else if(k==="dialog")target=S.l.d.l[S.di].o[0];else if(k==="review")target=S.q[S.qi].sp;else return;
+  const r=grade(target,txt);S.res=r;S.tries++;if(!S.tried){S.tried=true;S.firstOk=r.ok&&!S.hint}
+  if(r.ok){S.pass=true;say(target)}else{S.failed=true;if(k==="dialog"){S.first=false;if(S.tries>=2)S.reveal=true}}
+  render()},
+ retry:()=>{S.res=null;S.said="";S.srErr="";render()},
+ hint:()=>{S.hint=true;render()},
+ drill:()=>{const r=S.res;if(!r||!r.missed.length)return;S.drill={w:r.missed.slice(0,3),i:0,res:null,tries:0};S.said="";S.srErr="";render();say(S.drill.w[0],1)},
+ dnext:()=>{const d=S.drill;d.i++;d.res=null;d.tries=0;S.said="";if(d.i>=d.w.length){S.drill=null;S.res=null;S.afterDrill=true;render();say(S.l.sp[S.pi][0])}else{render();say(d.w[d.i],1)}},
+ pnext:()=>{rec("speak",S.pass&&!S.failed);if(S.failed){const p=S.l.sp[S.pi];addSay(p[0],p[1])}adv()},
+ pskip:()=>{if(S.tried){rec("speak",false);const p=S.l.sp[S.pi];addSay(p[0],p[1])}adv()},
+ rnext:()=>{const en=S.q[S.qi].sp,c=st.say[en];rec("review",!!S.firstOk);
+  if(c){if(S.firstOk){c.b=Math.min(6,(c.b||1)+1);c.due=addDays(today(),IV[c.b])}else{c.b=1;c.due=addDays(today(),1);c.miss=(c.miss||0)+1}}
+  S.qi++;resetSay();if(S.qi>=S.q.length){save();next()}else render()},
+ reveal:()=>{S.reveal=true;render()},
+ dgo:()=>dDone(),
  dpick:b=>{const cur=S.l.d.l[S.di],i=+b.dataset.i;
-  if(i===cur._m.a){rec("dialog",S.first);S.hist.push({en:cur.o[0],es:cur.i});S.di++;S.wrong=null;S.first=true;const sp=[cur.o[0]];dAdv(sp);say(sp);render()}
-  else{S.wrong=i;S.first=false;render()}},
+  if(i===cur._m.a)dDone();
+  else{S.wrong=i;S.first=false;S.failed=true;render()}},
  sayh:b=>say(S.hist[+b.dataset.i].en),
  replay:()=>say(S.hist.map(h=>h.en)),
  next:()=>next(),
@@ -631,7 +723,7 @@ const act={
    const r=new SR();r.lang="en-US";r.interimResults=true;r.continuous=false;S._r=r;S.said="";S.srErr="";S.res=null;
    r.onresult=e=>{let t="";for(const x of e.results)t+=x[0].transcript;S.said=t;const el=document.getElementById("said");if(el)el.value=t};
    r.onerror=e=>{S.srErr=e.error==="not-allowed"||e.error==="service-not-allowed"?"El micrófono está bloqueado. Ve a Ajustes > Safari > Micrófono y elige «Permitir». Mientras, usa el micrófono del teclado.":e.error==="no-speech"?"No escuché nada. Toca «Hablar» y habla cerca del teléfono.":"El reconocimiento de voz falló. Usa el micrófono del teclado."};
-   r.onend=()=>{S.listening=false;S._r=null;if(S.said&&S.steps[S.i]==="speak")act.check();else render()};
+   r.onend=()=>{S.listening=false;S._r=null;if(!S)return;if(S.said)act.check();else render()};
    try{r.start();S.listening=true}catch(e){S.srErr="No se pudo usar el micrófono. Usa el micrófono del teclado."}
    render();return}if(S.listening){try{await d.stop()}catch(e){}return}
   const el=document.getElementById("said");if(el)el.value="";S.said="";
@@ -643,7 +735,9 @@ const act={
  reset:()=>dialog(`<h3>Reset all progress?</h3><p>This erases his lessons, words and streak on every device. It can't be undone.</p><div class="row"><button class="btn alt" data-act="mclose">Cancel</button><button class="btn" data-act="mreset" style="background:var(--bad)">Erase everything</button></div>`),
  mreset:()=>{const nm=st.name;st=blank();st.name=nm;save();modal.innerHTML="";panel()}
 };
-function adv(){S.pi++;S.res=null;S.said="";S.srErr="";S.pass=false;S.tried=false;if(S.pi>=S.l.sp.length)next();else render()}
+function adv(){S.pi++;S.drill=null;S.afterDrill=false;resetSay();if(S.pi>=S.l.sp.length)next();else render()}
+function dDone(){const cur=S.l.d.l[S.di];rec("dialog",S.first);if(S.failed)addSay(cur.o[0],cur.i);
+ S.hist.push({en:cur.o[0],es:cur.i});S.di++;S.wrong=null;S.first=true;S.reveal=false;resetSay();const sp=[cur.o[0]];dAdv(sp);say(sp);render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;if(b.tagName==="A")return;const f=act[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
 document.addEventListener("input",e=>{if(e.target.id==="said"&&S)S.said=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="said"){e.preventDefault();act.check()}if(e.key==="Enter"&&e.target.id==="nm0"){e.preventDefault();act.setname()}});
@@ -663,7 +757,7 @@ route();
   claude.use("dictation").then(d=>{if(!d)return;window._dict=d;
    d.onFinal(({text})=>{if(!S)return;S.said=((S.said||"")+" "+text).trim();const el=document.getElementById("said");if(el)el.value=S.said});
    d.onPartial(({text})=>{const el=document.getElementById("said");if(el&&S)el.value=((S.said||"")+" "+text).trim()});
-   d.onState(({state})=>{if(!S)return;const was=S.listening;S.listening=state==="listening";if(was!==S.listening&&S.steps[S.i]==="speak")render()});
+   d.onState(({state})=>{if(!S)return;const was=S.listening;S.listening=state==="listening";if(was!==S.listening)render()});
    if(S)S.dict=d}).catch(()=>{});
   DB=await claude.use("db");if(!DB)return;
   REF=DB.doc("progress/learner");
