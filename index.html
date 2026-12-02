@@ -532,8 +532,8 @@ function home(){
  <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} palabras aprendidas</span></div></div></div>
  <div class="wrap">${tk}
  <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)}${n===7||n===14?" · semana "+(n/7):""}</small></span>${dn?`<span class="tag ok">Hecha · ${dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
- <section class="sec howto"><h2>Cómo usar la app</h2><div class="card"><p><b>Una lección al día</b> (20–25 min). Si un día tienes poco tiempo, haz solo el repaso.</p><p><b>Di todo en voz alta.</b> Escuchar no basta: la boca también tiene que aprender.</p><p><b>Practica con Julie:</b> al final de cada lección hay 3 preguntas para contestar con ella, sin ver la pantalla.</p><p><b>Si te equivocas al hablar,</b> la app te dice qué faltó y por qué, te hace practicar la palabra difícil, y la frase regresa en tu repaso hasta que te salga bien.</p><p><b>Para hablar:</b> toca «Hablar» y di la frase; la app la revisa. La primera vez el iPhone pedirá permiso para el micrófono: elige «Permitir». Si algo falla, toca el cuadro de texto y usa el micrófono del teclado.</p><p><b>Abre la app siempre en Safari</b> (el ícono en tu pantalla de inicio la abre ahí).</p><p><b>Toca cualquier botón con bocina</b> para escuchar; «Lento» la repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio.</p><p class="note">Las palabras que fallas regresan en el repaso hasta que se quedan.</p></div></section>
- <section class="sec"><a class="btn alt" href="#panel">Panel para Julie (in English)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
+ <section class="sec"><h2>¿Necesitas ayuda?</h2><div class="card"><p style="margin:0 0 12px">Cómo funcionan las lecciones, el micrófono y el repaso, todo explicado en español.</p><a class="btn alt" href="#ayuda">Ayuda: cómo usar la app</a></div></section>
+ <section class="sec"><a class="btn alt" href="#panel">Progreso (para Julie, en inglés)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
 }
 
 /* ============ SESSION ============ */
@@ -562,7 +562,7 @@ function dAdv(sp){const ls=S.l.d.l;while(S.di<ls.length&&Array.isArray(ls[S.di])
  if(S.di<ls.length&&!ls[S.di]._m){const m=mk(ls[S.di].o[0],ls[S.di].o.slice(1));ls[S.di]._m=m}}
 
 function shell(inner){const k=S.steps[S.i],pc=Math.round(S.i/S.steps.length*100);
- app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="quit">Salir</button><div class="prog"><i style="width:${pc}%"></i></div><span class="note">${S.i+1}/${S.steps.length}</span></div>
+ app.innerHTML=`<div class="wrap"><div class="bar"><button class="x" data-act="quit">Salir</button><div class="prog"><i style="width:${pc}%"></i></div><span class="note">${S.i+1}/${S.steps.length}</span><button class="x" data-act="help" aria-label="Ayuda">Ayuda</button></div>
  <div class="kicker">${STEPN[k]||""} · Lección ${S.n}</div>${inner}</div>`}
 const sbtn=(t,lbl="Escuchar",slow)=>`<button class="say" data-act="say" data-t="${esc(t)}"${slow?' data-slow="1"':""}>${SPK}${lbl}</button>`;
 
@@ -728,6 +728,9 @@ const act={
    render();return}if(S.listening){try{await d.stop()}catch(e){}return}
   const el=document.getElementById("said");if(el)el.value="";S.said="";
   d.start().catch(()=>{S.listening=false;render()})},
+ inext:()=>{st.intro=(st.intro||0)+1;if(st.intro>=INTRO.length){st.introDone=true;save();start(1);return}save();intro();window.scrollTo(0,0)},
+ iprev:()=>{st.intro=Math.max(0,(st.intro||0)-1);intro()},
+ help:()=>dialog(`<div style="max-height:70vh;overflow:auto">${HELP.map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join("")}</div><button class="btn" data-act="mclose" style="margin-top:12px">Cerrar</button>`),
  setname:()=>{const v=(document.getElementById("nm0").value||"").trim().slice(0,30);if(!v){document.getElementById("nmerr").hidden=false;return}st.name=v.charAt(0).toUpperCase()+v.slice(1);build();save();route()},
  savename:()=>{const v=document.getElementById("nm").value.trim().slice(0,30);st.name=v;build();save();panel()},
  copy:()=>{const t=report(),m=document.getElementById("msg");
@@ -741,12 +744,31 @@ function dDone(){const cur=S.l.d.l[S.di];rec("dialog",S.first);if(S.failed)addSa
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;if(b.tagName==="A")return;const f=act[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
 document.addEventListener("input",e=>{if(e.target.id==="said"&&S)S.said=e.target.value});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="said"){e.preventDefault();act.check()}if(e.key==="Enter"&&e.target.id==="nm0"){e.preventDefault();act.setname()}});
+const HELP=[
+["Una lección al día","Cada lección dura de 20 a 25 minutos. Si un día tienes poco tiempo, haz por lo menos el repaso. Lo importante es no perder la racha."],
+["Las partes de cada lección","<ul class='notes'><li><b>Repaso</b>: palabras y frases que ya viste, para que no se olviden.</li><li><b>Palabras nuevas</b>: escucha y repite.</li><li><b>Gramática</b>: una regla, explicada en español.</li><li><b>Escuchar</b>: entiende frases sin leerlas.</li><li><b>Hablar</b>: di frases en voz alta.</li><li><b>Conversación</b>: una situación real; tú contestas en inglés.</li><li><b>Lectura</b>: un mensaje, menú o documento de la vida real.</li></ul>"],
+["Cómo hablar con la app","Toca <b>«Hablar»</b> y di la frase. La primera vez el iPhone te pedirá permiso para usar el micrófono: elige <b>«Permitir»</b>. Si el botón no funciona, toca el cuadro de texto y usa el <b>micrófono del teclado</b>."],
+["Cuando te equivocas","Equivocarse es parte de aprender. La app te muestra en <b>rojo</b> lo que faltó, en <b>amarillo</b> lo que está en otro orden, te explica el error en español y te deja practicar la palabra difícil. Las frases que fallas regresan en tu repaso hasta que te salgan bien."],
+["Escuchar","Toca cualquier botón con bocina para escuchar. «Lento» lo repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio del iPhone. Con audífonos es más fácil."],
+["Practica con Julie","Al final de cada lección hay 3 preguntas. Julie te pregunta en inglés y tú contestas en inglés, sin ver la pantalla. Son 5 minutos que valen mucho."],
+["Tu rutina","Elige una hora fija (por ejemplo, después de cenar) y pon una alarma diaria en el iPhone. Para tener la app a la mano: en Safari toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>. Abre la app siempre desde ese ícono o desde Safari."],
+["Tu progreso","Tu progreso se guarda en este iPhone. No borres el historial ni los datos de sitios web de Safari, porque se perdería."]];
+const helpHTML=()=>HELP.map(x=>`<div class="card"><h3>${x[0]}</h3><p style="margin:8px 0 0">${x[1]}</p></div>`).join("");
+function ayuda(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Ayuda</h1><p>Cómo usar Enséñame inglés.</p></div></div><div class="wrap" style="margin-top:-40px">${helpHTML()}<div style="margin-top:16px"><a class="btn" href="#">Volver a mis lecciones</a></div></div>`}
+const INTRO=[
+{t:"Así funciona",p:["Cada día haces <b>una lección de 20 a 25 minutos</b>.","Todas las instrucciones están en español. Lo que practicas está en inglés: palabras y frases para tu casa, tu familia, la tienda, el doctor, el teléfono y tu trabajo.","Cada lección tiene 7 partes: repaso, palabras nuevas, gramática, escuchar, hablar, conversación y lectura."]},
+{t:"Vas a hablar en voz alta",p:["Toca <b>«Hablar»</b> y di la frase. La primera vez el iPhone te pedirá permiso para el micrófono: elige <b>«Permitir»</b>.","Si te equivocas, la app te dice qué faltó y por qué, en español, y te ayuda a practicarlo. Equivocarse es parte de aprender.","Consejo: usa audífonos y habla con volumen normal, como si hablaras con una persona."]},
+{t:"Tu rutina",p:["Elige una <b>hora fija</b> cada día y pon una alarma en el iPhone.","Para tener la app a la mano: en Safari toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>.","Al final de cada lección, <b>practica 5 minutos con Julie</b>.","Si tienes dudas, abajo en la pantalla principal está la <b>Ayuda</b>."]}];
+function intro(){const i=Math.min(st.intro||0,INTRO.length-1),p=INTRO[i];
+ app.innerHTML=`<div class="top"><div class="wrap"><h1>¡Hola, ${esc(st.name)}!</h1><p>Bienvenido a Enséñame inglés.</p></div></div>
+ <div class="wrap"><div class="ticket"><div class="hd"><span>Antes de empezar</span><span>${i+1} de ${INTRO.length}</span></div><div class="bd"><h2>${p.t}</h2>${p.p.map(x=>`<p>${x}</p>`).join("")}
+ <div class="row" style="margin-top:16px">${i?`<button class="btn alt" data-act="iprev">Atrás</button>`:""}<button class="btn" data-act="inext">${i<INTRO.length-1?"Siguiente":"Empezar mi primera lección"}</button></div></div></div></div>`}
 function welcome(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Enséñame inglés</h1><p>Inglés para la vida diaria y el trabajo.</p></div></div>
- <div class="wrap"><div class="ticket"><div class="hd"><span>Bienvenido</span><span>Welcome</span></div><div class="bd"><h2>¿Cómo te llamas?</h2><div class="en">What's your name?</div>
+ <div class="wrap"><div class="ticket"><div class="hd"><span>Bienvenido</span><span>Paso 1</span></div><div class="bd"><h2>¿Cómo te llamas?</h2>
  <p>La app va a usar tu nombre en las lecciones y en las conversaciones.</p><label for="nm0" class="note">Tu nombre</label>
  <input class="in" id="nm0" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Por ejemplo: Juan">
  <p class="fb no" id="nmerr" hidden>Escribe tu nombre para empezar.</p><div style="margin-top:14px"><button class="btn" data-act="setname">Empezar</button></div></div></div></div>`}
-function route(){if(S)return;if(!st.name&&location.hash!=="#panel")welcome();else if(location.hash==="#panel")panel();else home();window.scrollTo(0,0)}
+function route(){if(S)return;const hs=location.hash;if(hs==="#panel")panel();else if(hs==="#ayuda")ayuda();else if(!st.name)welcome();else if(!st.introDone)intro();else home();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{if(S){S=null}route()});
 route();
 
