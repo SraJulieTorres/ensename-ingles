@@ -7,27 +7,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: practical, warm, a work tool for a grown professional — never childish.
+/* VOICE: practical, warm, calm — for a grown professional, never childish. Palette: pastel sky blue + mint green.
    IDEA: each lesson is a ticket to work through: open it, do the steps, it gets stamped Completed.
    PICTURE: today's work-order ticket, large, with its step checklist and a Start button.
-   COLOUR and TYPE: safety-orange band, white ticket paper, job-blue buttons, hi-vis yellow stamp; Barlow Condensed like equipment labels + Barlow.
+   COLOUR and TYPE: pastel sky-blue band with mint circles, white ticket paper, pastel blue buttons with dark text, mint for speaking and success; Barlow Condensed + Barlow.
    LAYOUT: one phone-width column (max 640px); the panel widens to 900px. */
 :root{color-scheme:light dark;
---bg:light-dark(#eef0f2,#111316);--paper:light-dark(#fff,#1b1e23);--ink:light-dark(#15181c,#f1f2f4);--muted:light-dark(#5b626d,#a4aab4);
---line:light-dark(#dfe2e6,#2e333a);--or:light-dark(#ff5a14,#ff7a3d);--or2:light-dark(#fff1ea,#2a1c15);--bl:light-dark(#1d4ed8,#8aa8ff);--blt:light-dark(#fff,#0d1530);
---ye:#ffd400;--ok:light-dark(#11804a,#4fd391);--okb:light-dark(#e6f6ed,#12291d);--bad:light-dark(#c3311d,#ff8a78);--badb:light-dark(#fdecea,#2d1714)}
+--bg:light-dark(#f0f7fb,#0e171e);--paper:light-dark(#fff,#16232c);--ink:light-dark(#18303f,#e7f1f7);--muted:light-dark(#566b78,#9fb3c0);
+--line:light-dark(#d9e8f1,#284050);--or:light-dark(#2f7fb5,#8fcaf0);--or2:light-dark(#e4f5ea,#15302a);--bl:light-dark(#9fd3f1,#2e6589);--blt:light-dark(#0c2b40,#f0f8fd);
+--band:light-dark(#cbe7f7,#1b3647);--bandink:light-dark(#0f2f45,#e6f2fa);--gr:light-dark(#bde8cf,#245a42);--grt:light-dark(#0f3d27,#e9f8ef);
+--ye:#5fb8e8;--ok:light-dark(#2b8656,#7fd8a5);--okb:light-dark(#e1f4e8,#16301f);--bad:light-dark(#b94a3c,#ff9a8a);--badb:light-dark(#fcecea,#2d1916)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 h1,h2,h3,.cd{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,8vw,44px)}h2{font-size:28px}h3{font-size:22px}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px 48px}
-.top{background:var(--or);color:#fff;padding:22px 16px 64px}
+.top{background:var(--band);color:var(--bandink);padding:22px 16px 64px;background-image:radial-gradient(circle at 92% 20%,var(--gr) 0 70px,transparent 71px),radial-gradient(circle at 78% 110%,var(--gr) 0 50px,transparent 51px)}
 .top .wrap{padding-bottom:0}
 .top p{margin:4px 0 0;opacity:.95}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.chip{background:rgba(0,0,0,.18);border-radius:99px;padding:5px 12px;font-weight:600;font-size:15px;white-space:nowrap}
-.ticket{background:var(--paper);border-radius:14px;margin-top:-48px;box-shadow:0 10px 30px rgba(0,0,0,.12);overflow:hidden}
+.chip{background:light-dark(rgba(255,255,255,.65),rgba(0,0,0,.25));border-radius:99px;padding:5px 12px;font-weight:600;font-size:15px;white-space:nowrap}
+.ticket{background:var(--paper);border-radius:16px;margin-top:-48px;box-shadow:0 10px 30px rgba(30,80,110,.12);overflow:hidden}
 .ticket .hd{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:2px dashed var(--line);font-family:"Barlow Condensed";font-weight:600;font-size:18px;color:var(--muted)}
 .ticket .bd{padding:18px}
 .en{color:var(--muted);font-size:17px;margin-top:4px}
@@ -38,7 +39,7 @@ h1{font-size:clamp(32px,8vw,44px)}h2{font-size:28px}h3{font-size:22px}
 .steps li{display:flex;align-items:center;gap:10px;font-size:16px}
 .box{width:20px;height:20px;border:2px solid var(--line);border-radius:5px;flex:none}
 .btn{appearance:none;border:0;border-radius:12px;min-height:52px;padding:12px 20px;font:600 18px Barlow,sans-serif;cursor:pointer;background:var(--bl);color:var(--blt);width:100%;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn.alt{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.btn.alt{background:var(--paper);color:var(--ink);border:2px solid var(--line)}
 .btn.sm{min-height:44px;font-size:16px;width:auto;padding:8px 16px}
 .btn:focus-visible,.opt:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
 .btn[disabled]{opacity:.45}
@@ -56,14 +57,14 @@ h1{font-size:clamp(32px,8vw,44px)}h2{font-size:28px}h3{font-size:22px}
 .howto p{margin:0 0 8px}
 /* lesson */
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;display:flex;align-items:center;gap:12px}
-.prog{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .3s}
+.prog{flex:1;height:10px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--ok));border-radius:99px;transition:width .3s}
 .x{appearance:none;border:0;background:none;color:var(--muted);font:600 15px Barlow;min-height:44px;padding:0 6px;cursor:pointer}
 .kicker{font-family:"Barlow Condensed";font-weight:600;font-size:18px;color:var(--or);margin:6px 0 2px}
 .inst{background:var(--or2);border-radius:10px;padding:10px 14px;font-size:15px;margin:10px 0 0}
 .big{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(34px,10vw,48px);line-height:1.05;margin:6px 0}
-.say{appearance:none;border:2px solid var(--line);background:var(--paper);color:var(--bl);border-radius:99px;min-height:44px;padding:6px 14px;font:600 15px Barlow;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.say{appearance:none;border:2px solid var(--line);background:var(--paper);color:var(--or);border-radius:99px;min-height:44px;padding:6px 14px;font:600 15px Barlow;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .say svg{width:18px;height:18px}
-.ex{border-left:4px solid var(--or);padding:6px 12px;margin:14px 0 0}
+.ex{border-left:4px solid var(--gr);padding:6px 12px;margin:14px 0 0}
 .ex .e{font-weight:600}.ex .s{color:var(--muted);font-size:15px}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opt{appearance:none;text-align:left;border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:12px 16px;min-height:54px;font:500 17px Barlow;cursor:pointer}
@@ -85,7 +86,7 @@ details{margin-top:8px;font-size:15px;color:var(--muted)}summary{cursor:pointer;
 .stamp{display:inline-block;border:4px solid var(--ok);color:var(--ok);font:700 30px "Barlow Condensed";padding:4px 16px;border-radius:8px;transform:rotate(-6deg);margin-bottom:18px!important;animation:st .45s cubic-bezier(.2,1.6,.4,1) both;margin:10px 0}
 @keyframes st{from{transform:rotate(-6deg) scale(2.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.stamp{animation:none}.prog i{transition:none}}
-.wife{background:var(--or2);border-radius:14px;padding:16px;margin-top:16px}
+.wife{background:var(--or2);border:1px solid var(--gr);border-radius:14px;padding:16px;margin-top:16px}
 .wife ol{padding-left:20px;margin:8px 0 0}.wife li{margin-bottom:8px}
 /* panel */
 .pwrap{max-width:900px;margin:0 auto;padding:0 16px 48px}
@@ -94,15 +95,18 @@ details{margin-top:8px;font-size:15px;color:var(--muted)}summary{cursor:pointer;
 .fig b{display:block;font:700 clamp(28px,6vw,40px) "Barlow Condensed";line-height:1}
 .fig span{font-size:14px;color:var(--muted)}
 .meter{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;margin:8px 0;font-size:15px}
-.meter .tr{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.meter .tr i{display:block;height:100%;background:var(--or)}
+.meter .tr{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.meter .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--ok))}
 .meter b{text-align:right;font-variant-numeric:tabular-nums}
 .days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:8px}
-.days div{aspect-ratio:1;border-radius:4px;background:var(--line)}.days .a{background:var(--or)}.days .h{background:light-dark(#ffb48f,#8a3d1c)}
+.days div{aspect-ratio:1;border-radius:4px;background:var(--line)}.days .a{background:var(--or)}.days .h{background:light-dark(#b7dff4,#2b5570)}.days .a{background:var(--ok)}
 .dl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}
 .modal .card{max-width:420px;width:100%}
+@media(min-width:760px){body{font-size:18px}.wrap{max-width:780px;padding:0 28px 56px}.top{padding:32px 28px 72px}
+.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.list .li{border-right:1px solid var(--line)}
+.opt{font-size:18px}.card{padding:26px}.bub{font-size:17px}.doc{font-size:17px}}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -112,44 +116,50 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 6px;b
 <script>
 {
 /* ============ CONTENT: weeks 1–2 (daily life + work) ============ */
-const L=[
+const L0=[
 {t:"Hola, mucho gusto",te:"Hello, nice to meet you",
-w:[["What's your name?","¿Cómo se llama?","Hi, what's your name?","Hola, ¿cómo se llama?"],
+w:[["What's your name?","¿Cómo te llamas?","What's your name? – My name is {N}.","¿Cómo te llamas? – Me llamo {N}."],
 ["nice to meet you","mucho gusto","Nice to meet you, too.","Mucho gusto también."],
 ["from","de (origen)","I'm from Mexico.","Soy de México."],
 ["live","vivir","I live in an apartment.","Vivo en un departamento."],
 ["married","casado","I'm married.","Estoy casado."],
-["wife","esposa","This is my wife.","Ella es mi esposa."],
+["wife","esposa","This is my wife, Julie.","Ella es mi esposa, Julie."],
 ["work","trabajar, trabajo","I work in maintenance.","Trabajo en mantenimiento."],
-["speak","hablar (un idioma)","I speak Spanish and a little English.","Hablo español y un poco de inglés."]],
+["speak","hablar (un idioma)","I speak Spanish and a little English.","Hablo español y un poco de inglés."],
+["where", "dónde", "Where do you live?", "¿Dónde vives?"],
+["learn", "aprender", "I'm learning English.", "Estoy aprendiendo inglés."],
+["How are you?", "¿Cómo estás?", "Hi, how are you? – I'm fine, thanks.", "Hola, ¿cómo estás? – Bien, gracias."]],
 g:{t:"El verbo «to be» (ser y estar)",p:["En inglés, ser y estar son el mismo verbo: to be. «Soy de México» y «Estoy casado» usan el mismo verbo.","I am · you are · he is · she is · it is · we are · they are","Al hablar casi siempre se contrae: I'm, you're, he's, she's, it's, we're, they're. Negativo: agrega not (I'm not, he isn't, they aren't).","Importante: en inglés el sujeto es obligatorio. En español «Es mi esposa» está bien; en inglés debes decir «She is my wife»."],
-ex:[["I'm from Mexico.","Soy de México."],["She is my wife.","Ella es mi esposa."],["We are married.","Estamos casados."],["They aren't home.","No están en casa."]],
+ex:[["I'm from Mexico.","Soy de México."],["Julie is my wife.","Julie es mi esposa."],["We are married.","Estamos casados."],["They aren't home.","No están en casa."]],
 q:[["She ___ my wife.",["is","am","are"],"She → is."],["I ___ from Mexico.",["am","is","are"],"I → am."],["We ___ married.",["are","is","am"],"We → are."]]},
 tip:"«I'm» suena como «aim». Los nativos casi nunca dicen «I am» separado: di «I'm».",
 sp:[["Hi, nice to meet you.","Hola, mucho gusto."],["I'm from Mexico.","Soy de México."],["I speak Spanish and a little English.","Hablo español y un poco de inglés."],["I work in maintenance.","Trabajo en mantenimiento."]],
-d:{who:"Vecino nuevo",l:[["Hi! I'm Tom. I live next door.","¡Hola! Soy Tom. Vivo al lado."],{i:"Saluda y di «mucho gusto».",o:["Hi, nice to meet you.","Hi, you meet nice.","Hi, I'm nice."]},["Nice to meet you, too. Where are you from?","Mucho gusto también. ¿De dónde eres?"],{i:"Di que eres de México.",o:["I'm from Mexico.","I from Mexico.","I'm Mexico from."]},["Cool! What do you do?","¡Qué bien! ¿A qué te dedicas?"],{i:"Di que trabajas en mantenimiento.",o:["I work in maintenance.","I am work in maintenance.","I works in maintenance."]}]},
+d:{who:"Vecino nuevo",l:[["Hi! I'm Tom. I live next door. What's your name?","¡Hola! Soy Tom. Vivo al lado. ¿Cómo te llamas?"],{i:"Saluda, di tu nombre y «mucho gusto».",o:["Hi, I'm {N}. Nice to meet you.","Hi, you are {N}. You meet nice.","Hi, I'm nice. My name {N}."]},["Nice to meet you, too. Where are you from?","Mucho gusto también. ¿De dónde eres?"],{i:"Di que eres de México.",o:["I'm from Mexico.","I from Mexico.","I'm Mexico from."]},["Cool! What do you do?","¡Qué bien! ¿A qué te dedicas?"],{i:"Di que trabajas en mantenimiento.",o:["I work in maintenance.","I am work in maintenance.","I works in maintenance."]}]},
 r:{h:"Text from your new neighbor",x:["Hi! This is Tom from next door.","Welcome to the building!","My wife and I are from Ohio. We have a dog. His name is Max.","If you need anything, my number is 555-0142.","Nice to meet you!"],
 q:[["Where are Tom and his wife from?","¿De dónde son Tom y su esposa?",["Ohio","Mexico","Texas"]],["What is the dog's name?","¿Cómo se llama el perro?",["Max","Tom","Ohio"]],["Why does Tom give his number?","¿Para qué da Tom su número?",["If you need anything","To order food","For work"]]]},
-wf:[["Hi! Where are you from?","I'm from Mexico.","Soy de México."],["Are you married?","Yes, I'm married.","Sí, estoy casado."],["What do you do?","I work in maintenance.","Trabajo en mantenimiento."]]},
+wf:[["Hi! What's your name?","My name is {N}.","Me llamo {N}."],["Where are you from?","I'm from Mexico.","Soy de México."],["Are you married?","Yes, I'm married to Julie.","Sí, estoy casado con Julie."],["What do you do?","I work in maintenance.","Trabajo en mantenimiento."]]},
 
 {t:"La casa y la familia",te:"Home and family",
 w:[["house","casa","Their house is very big.","Su casa es muy grande."],
 ["kitchen","cocina","The kitchen is small.","La cocina es pequeña."],
 ["bedroom","recámara","Our apartment has two bedrooms.","Nuestro departamento tiene dos recámaras."],
 ["family","familia","I have a big family.","Tengo una familia grande."],
-["kids","hijos, niños","Do you have kids?","¿Tienes hijos?"],
+["kids","hijos, niños","We have two kids, Jacob and Zoe.","Tenemos dos hijos, Jacob y Zoe."],
 ["brother / sister","hermano / hermana","My sister lives in Mexico.","Mi hermana vive en México."],
 ["neighbor","vecino","Our neighbor is very nice.","Nuestro vecino es muy amable."],
-["near","cerca de","There is a park near my house.","Hay un parque cerca de mi casa."]],
+["near","cerca de","There is a park near my house.","Hay un parque cerca de mi casa."],
+["living room", "sala", "We watch TV in the living room.", "Vemos la tele en la sala."],
+["parents", "papás, padres", "My parents live in Mexico.", "Mis papás viven en México."],
+["son / daughter","hijo / hija","My son is Jacob and my daughter is Zoe.","Mi hijo es Jacob y mi hija es Zoe."]],
 g:{t:"There is / There are (= hay)",p:["«Hay» se dice there is (una cosa) o there are (varias).","Pregunta: Is there…? / Are there…?  Negativo: There isn't… / There aren't…","Otra diferencia con el español: el adjetivo va ANTES del sustantivo: a big family, the small kitchen (no «a family big»)."],
 ex:[["There are two bedrooms.","Hay dos recámaras."],["There is a park near my house.","Hay un parque cerca de mi casa."],["Is there a store near here?","¿Hay una tienda cerca de aquí?"],["We have a small kitchen.","Tenemos una cocina pequeña."]],
 q:[["___ two bedrooms in our apartment.",["There are","There is","It is"],"Dos recámaras → plural → There are."],["___ a park near my house.",["There is","There are","They are"],"Un parque → singular → There is."],["Elige la frase correcta:",["I have a big family.","I have a family big.","I have big a family."],"El adjetivo va antes del sustantivo."]]},
 tip:"Con he/she/it el verbo lleva -s: my sister lives, he works, she speaks. Es el error más común de los hispanohablantes.",
 sp:[["I have a big family.","Tengo una familia grande."],["My sister lives in Mexico.","Mi hermana vive en México."],["There is a park near my house.","Hay un parque cerca de mi casa."],["Our neighbor is very nice.","Nuestro vecino es muy amable."]],
-d:{who:"Compañero de trabajo",l:[["Do you have a big family?","¿Tienes una familia grande?"],{i:"Di que sí, tienes una familia grande.",o:["Yes, I have a big family.","Yes, I have a family big.","Yes, there is big family."]},["Where do they live?","¿Dónde viven?"],{i:"Di que tu hermana vive en México.",o:["My sister lives in Mexico.","My sister live in Mexico.","My sister is live Mexico."]},["And where do you live?","¿Y tú dónde vives?"],{i:"Di que vives en un departamento con tu esposa.",o:["I live in an apartment with my wife.","I live in a apartment with my wife.","I lives in apartment with my wife."]}]},
+d:{who:"Compañero de trabajo",l:[["Do you have a big family?","¿Tienes una familia grande?"],{i:"Di que sí, tienes una familia grande.",o:["Yes, I have a big family.","Yes, I have a family big.","Yes, there is big family."]},["Where do they live?","¿Dónde viven?"],{i:"Di que tu hermana vive en México.",o:["My sister lives in Mexico.","My sister live in Mexico.","My sister is live Mexico."]},["And where do you live?","¿Y tú dónde vives?"],{i:"Di que vives con tu esposa, Julie, y sus dos hijos.",o:["I live with my wife, Julie, and our two kids.","I live with my wife, Julie, and our two kid.","I lives with my wife, Julie, and our two kids."]}]},
 r:{h:"For rent",x:["2-bedroom apartment for rent.","Big kitchen, 1 bathroom.","There is a park across the street and a grocery store near the building.","Rent: $1,200 a month. Pets OK.","Call 555-0198."],
 q:[["How many bedrooms are there?","¿Cuántas recámaras hay?",["2","1","3"]],["What is across the street?","¿Qué hay enfrente?",["A park","A grocery store","A school"]],["How much is the rent?","¿Cuánto es la renta?",["$1,200 a month","$1,200 a week","$200 a month"]]]},
-wf:[["Tell me about your family.","I have a big family.","Tengo una familia grande."],["Is there a store near our house?","Yes, there is a store near our house.","Sí, hay una tienda cerca."],["Where does your family live?","My family lives in Mexico.","Mi familia vive en México."]]},
+wf:[["Tell me about your family.","My wife is Julie. Our kids are Jacob and Zoe.","Mi esposa es Julie. Nuestros hijos son Jacob y Zoe."],["Is there a store near our house?","Yes, there is a store near our house.","Sí, hay una tienda cerca."],["Where does your family live?","My family lives in Mexico.","Mi familia vive en México."]]},
 
 {t:"Cosas que no funcionan",te:"Things that are broken",
 w:[["leak","fuga, gotera","There is a leak under the sink.","Hay una fuga debajo del fregadero."],
@@ -159,7 +169,10 @@ w:[["leak","fuga, gotera","There is a leak under the sink.","Hay una fuga debajo
 ["toilet","inodoro, excusado","The toilet is not working.","El inodoro no funciona."],
 ["AC (air conditioning)","aire acondicionado","The AC is not working.","El aire acondicionado no funciona."],
 ["hot water","agua caliente","There is no hot water.","No hay agua caliente."],
-["car","carro, coche","My car is not working.","Mi carro no funciona."]],
+["car","carro, coche","My car is not working.","Mi carro no funciona."],
+["light", "luz", "The light in the bedroom is not working.", "La luz de la recámara no funciona."],
+["door", "puerta", "The door doesn't close.", "La puerta no cierra."],
+["phone", "teléfono", "My phone is broken.", "Mi teléfono está roto."]],
 g:{t:"«No funciona» y «no hay»",p:["«No funciona» casi siempre se dice: It's not working (o It doesn't work).","«No hay» se dice: There is no… (There is no hot water).","Los problemas se describen con to be + adjetivo: The toilet is clogged. My phone is broken."],
 ex:[["My phone is not working.","Mi teléfono no funciona."],["The dishwasher doesn't work.","El lavaplatos no funciona."],["There is no hot water.","No hay agua caliente."],["The window is broken.","La ventana está rota."]],
 q:[["The AC ___ working.",["is not","no","not is"],"Negativo de to be: is not (isn't)."],["There ___ hot water.",["is no","no is","not"],"«No hay» = There is no."],["My car ___ start.",["doesn't","don't","isn't"],"Con he/she/it: doesn't."]]},
@@ -178,7 +191,10 @@ w:[["phone number","número de teléfono","What is your phone number?","¿Cuál 
 ["spell","deletrear","Can you spell your last name?","¿Puede deletrear su apellido?"],
 ["form","formulario","Please fill out this form.","Por favor llene este formulario."],
 ["sign","firmar","Sign here, please.","Firme aquí, por favor."],
-["appointment","cita","My appointment is on Thursday.","Mi cita es el jueves."]],
+["appointment","cita","My appointment is on Thursday.","Mi cita es el jueves."],
+["first name", "nombre (de pila)", "My first name is {N}.", "Mi nombre es {N}."],
+["ID", "identificación", "Can I see your ID?", "¿Me permite su identificación?"],
+["email", "correo electrónico", "What is your email address?", "¿Cuál es su correo electrónico?"]],
 g:{t:"Números en la vida diaria",p:["Teléfonos: dígito por dígito, y el cero se dice «oh»: 555-0142 = «five-five-five, oh-one-four-two».","Direcciones: 1150 Oak Street = «eleven-fifty Oak Street». 204 = «two-oh-four».","Horas: 3:30 = «three thirty». 9:00 = «nine o'clock». am = mañana, pm = tarde/noche.","Fechas: en EE.UU. va primero el mes. 12/04 = December 4th («December fourth»). Cuidado: 13 thir-TEEN vs. 30 THIR-ty."],
 ex:[["My number is five-five-five, oh-one-four-two.","Mi número es 555-0142."],["The appointment is at three thirty.","La cita es a las 3:30."],["December fourth.","4 de diciembre."],["Fifteen, not fifty.","Quince, no cincuenta."]],
 q:[["¿Cómo se dice el número de casa 305?",["three-oh-five","three-zero-zero-five","thirty-five"],"El cero se dice «oh»."],["15 =",["fifteen","fifty","five-teen"],"fif-TEEN = 15. FIF-ty = 50."],["12/04 en un formulario de EE.UU. es:",["4 de diciembre","12 de abril","4 de abril"],"En EE.UU. va primero el mes."]]},
@@ -195,9 +211,13 @@ w:[["grocery store","supermercado","I'm going to the grocery store.","Voy al sup
 ["eggs","huevos","A dozen eggs, please.","Una docena de huevos, por favor."],
 ["bread","pan","The bread is fresh.","El pan está fresco."],
 ["apple","manzana","I want an apple.","Quiero una manzana."],
-["aisle","pasillo (de tienda)","The rice is in aisle five.","El arroz está en el pasillo cinco."],
+["aisle","pasillo (de tienda)","The bread is in aisle two.","El pan está en el pasillo dos."],
 ["bag","bolsa","Do you need a bag?","¿Necesita bolsa?"],
-["receipt","recibo, ticket","Can I have the receipt?","¿Me da el recibo?"]],
+["receipt","recibo, ticket","Can I have the receipt?","¿Me da el recibo?"],
+["rice", "arroz", "We need a bag of rice.", "Necesitamos una bolsa de arroz."],
+["chicken", "pollo", "I need two pounds of chicken.", "Necesito dos libras de pollo."],
+["on sale", "en oferta", "Apples are on sale this week.", "Las manzanas están en oferta esta semana."],
+["cash", "efectivo", "Do you want to pay with cash or card?", "¿Quiere pagar en efectivo o con tarjeta?"]],
 g:{t:"a / an / some y los plurales",p:["a = un/una antes de sonido de consonante: a bag, a store.","an = un/una antes de sonido de vocal: an apple, an egg.","some = unos/unas, algo de: some eggs, some milk.","Plurales: casi siempre + s (eggs). Después de s, x, ch, sh: + es (boxes). Consonante + y → ies (battery → batteries)."],
 ex:[["I want an apple.","Quiero una manzana."],["We need some milk.","Necesitamos leche."],["Two boxes of cereal.","Dos cajas de cereal."],["Do you need a bag?","¿Necesita bolsa?"]],
 q:[["I want ___ apple.",["an","a","some"],"«apple» empieza con vocal → an."],["We need ___ milk.",["some","a","an"],"La leche no se cuenta → some."],["Buy a dozen ___.",["eggs","egg","egges"],"Plural normal: + s."]]},
@@ -216,7 +236,10 @@ w:[["excuse me","disculpe, con permiso","Excuse me, where is the bathroom?","Dis
 ["slowly","despacio","Can you speak slowly, please?","¿Puede hablar despacio, por favor?"],
 ["available","disponible","Are you available tomorrow?","¿Está disponible mañana?"],
 ["minutes","minutos","Give me ten minutes, please.","Deme diez minutos, por favor."],
-["sorry","perdón, lo siento","Sorry about that.","Perdón por eso."]],
+["sorry","perdón, lo siento","Sorry about that.","Perdón por eso."],
+["please", "por favor", "Water, please.", "Agua, por favor."],
+["help", "ayudar, ayuda", "Could you help me?", "¿Me podría ayudar?"],
+["wait", "esperar", "Can you wait a minute?", "¿Puede esperar un minuto?"]],
 g:{t:"Pedir de forma educada",p:["Para pedir permiso: May I…? (muy educado) o Can I…? (normal). May I come in?","Para pedirle algo a otra persona: Can you…? o Could you…? (más formal). Could you help me, please?","Después de can/could/may el verbo va en forma base, sin -s ni -ing: Could you speak slowly? (no «speaks»)."],
 ex:[["May I come in?","¿Puedo pasar?"],["Can I sit here?","¿Me puedo sentar aquí?"],["Could you repeat that, please?","¿Podría repetir eso, por favor?"],["Could you help me, please?","¿Me podría ayudar, por favor?"]],
 q:[["___ I sit here?",["May","Could you","Do"],"Pedir permiso → May I…?"],["Could you ___ slowly, please?",["speak","speaks","speaking"],"Después de could: verbo base."],["Pídele a alguien que mueva su carro:",["Could you move your car, please?","You move car?","Can I move your car?"],"«Could you…» le pide algo a la otra persona."]]},
@@ -239,14 +262,17 @@ q:[["When was Juan born?","¿Cuándo nació Juan?",["March 12, 1985","December 3
 wf:[["Nice to meet you! Where are you from?","Nice to meet you, too. I'm from Mexico.","Mucho gusto. Soy de México."],["What do we need from the store?","We need some milk and bread.","Necesitamos leche y pan."],["(Habla rápido) …","Sorry, could you repeat that, please?","Perdón, ¿podría repetir?"]]},
 
 {t:"Tu día y tus horarios",te:"Your day and your schedule",
-w:[["today","hoy","I'm very busy today.","Hoy estoy muy ocupado."],
+w:[["today","hoy","What are you doing today?","¿Qué vas a hacer hoy?"],
 ["tomorrow","mañana (el día)","See you tomorrow.","Nos vemos mañana."],
 ["in the morning","en la mañana","I work in the morning.","Trabajo en la mañana."],
 ["this afternoon","esta tarde","Can you come this afternoon?","¿Puedes venir esta tarde?"],
 ["schedule","horario, agenda","What is your schedule this week?","¿Cuál es tu horario esta semana?"],
 ["late","tarde (retrasado)","Sorry, I'm late.","Perdón, llego tarde."],
-["early","temprano","I wake up early.","Me levanto temprano."],
-["right now","ahora mismo","I'm cooking dinner right now.","Estoy haciendo la cena ahora mismo."]],
+["early","temprano","I go to work early.","Me voy temprano al trabajo."],
+["right now","ahora mismo","I'm cooking dinner right now.","Estoy haciendo la cena ahora mismo."],
+["every day", "todos los días", "I practice English every day.", "Practico inglés todos los días."],
+["wake up", "despertarse", "I wake up at six.", "Me despierto a las seis."],
+["busy", "ocupado", "Sorry, I'm busy right now.", "Perdón, ahorita estoy ocupado."]],
 g:{t:"Presente continuo: lo que pasa ahora",p:["am / is / are + verbo con -ing = lo que estás haciendo en este momento.","I'm cooking dinner. She is watching TV. What are you doing?","Compara: I work in maintenance (siempre, en general) · I'm working right now (ahora mismo)."],
 ex:[["I'm cooking dinner.","Estoy haciendo la cena."],["She is talking on the phone.","Ella está hablando por teléfono."],["What are you doing?","¿Qué estás haciendo?"],["I wake up early every day.","Me levanto temprano todos los días."]],
 q:[["Right now I ___ dinner.",["am cooking","cook","cooking"],"Ahora mismo → am + -ing."],["What ___ you doing?",["are","is","do"],"you → are."],["She ___ TV now.",["is watching","watches","are watching"],"now → is + -ing."]]},
@@ -265,7 +291,10 @@ w:[["menu","menú, carta","Can I see the menu, please?","¿Me permite ver el men
 ["water","agua","Just water, please.","Solo agua, por favor."],
 ["check","la cuenta","Can we have the check, please?","¿Nos trae la cuenta, por favor?"],
 ["tip","propina","The tip is not included.","La propina no está incluida."],
-["to go","para llevar","Can I get this to go?","¿Me lo da para llevar?"]],
+["to go","para llevar","Can I get this to go?","¿Me lo da para llevar?"],
+["table", "mesa", "A table for two, please.", "Una mesa para dos, por favor."],
+["spicy", "picante", "Is it spicy?", "¿Pica?"],
+["delicious", "delicioso", "The food is delicious.", "La comida está deliciosa."]],
 g:{t:"Pedir comida (y preguntar el precio)",p:["Para pedir: I'd like… (quisiera) o Can I get…? (¿me da…?). Después de «Can I get» el verbo no cambia.","I'd like = I would like. Es más amable que «I want».","Precio: How much is it? (¿cuánto cuesta?). Cantidad: How many (cosas que se cuentan: How many tacos?) · How much (lo que no se cuenta: How much rice?)."],
 ex:[["I'd like a coffee, please.","Quisiera un café, por favor."],["Can I get the soup?","¿Me da la sopa?"],["How much is the sandwich?","¿Cuánto cuesta el sándwich?"],["How many people? – Two.","¿Cuántas personas? – Dos."]],
 q:[["___ like a coffee, please.",["I'd","I","I'm"],"I'd like = quisiera."],["Can I ___ a water?",["get","gets","getting"],"Después de can: verbo base."],["How ___ is the sandwich?",["much","many","more"],"Precio → How much."]]},
@@ -284,7 +313,10 @@ w:[["sick","enfermo","I feel sick.","Me siento mal."],
 ["medicine","medicina","Take this medicine twice a day.","Tome esta medicina dos veces al día."],
 ["pharmacy","farmacia","The pharmacy is open until nine.","La farmacia abre hasta las nueve."],
 ["insurance","seguro médico","Do you have insurance?","¿Tiene seguro médico?"],
-["prescription","receta","Here is your prescription.","Aquí está su receta."]],
+["prescription","receta","Here is your prescription.","Aquí está su receta."],
+["cough", "tos", "I have a cough.", "Tengo tos."],
+["pill", "pastilla", "Take one pill in the morning.", "Tome una pastilla en la mañana."],
+["rest", "descansar", "Rest for two days.", "Descanse dos días."]],
 g:{t:"Instrucciones del doctor (imperativo)",p:["El imperativo es el verbo en forma base, sin sujeto: Take this medicine. Drink a lot of water. Rest.","Negativo: Don't + verbo: Don't drink alcohol.","Dolor: en inglés la parte del cuerpo es el sujeto: My back hurts (no «Me hurts the back»). Con have: I have a headache / a fever / a cold."],
 ex:[["Take one pill twice a day.","Tome una pastilla dos veces al día."],["Don't drive after this medicine.","No maneje después de tomar esta medicina."],["My knee hurts.","Me duele la rodilla."],["I have a cold.","Tengo gripa."]],
 q:[["___ this medicine with food.",["Take","Takes","Taking"],"Imperativo = forma base."],["___ drive after this medicine.",["Don't","No","Not"],"Negativo del imperativo: Don't."],["Me duele la espalda: My back ___.",["hurts","hurt me","is hurt me"],"My back hurts."]]},
@@ -299,17 +331,20 @@ wf:[["How do you feel today?","I feel good. / I feel sick.","Me siento bien. / M
 w:[["yesterday","ayer","I worked yesterday.","Trabajé ayer."],
 ["last weekend","el fin de semana pasado","What did you do last weekend?","¿Qué hiciste el fin de semana pasado?"],
 ["went","fui, fue (go)","We went to the park.","Fuimos al parque."],
-["visited","visité, visitamos","We visited my wife's family.","Visitamos a la familia de mi esposa."],
+["visited","visité, visitamos","We visited Julie's family.","Visitamos a la familia de Julie."],
 ["watched","vi (TV, un partido)","I watched the game.","Vi el partido."],
 ["cooked","cociné","I cooked carne asada.","Hice carne asada."],
 ["bought","compré (buy)","I bought a new phone.","Compré un teléfono nuevo."],
-["fixed","arreglé","I fixed the toilet.","Arreglé el inodoro."]],
+["fixed","arreglé","I fixed the toilet.","Arreglé el inodoro."],
+["ate", "comí (eat)", "We ate tacos.", "Comimos tacos."],
+["saw", "vi (see)", "I saw my friend at the store.", "Vi a mi amigo en la tienda."],
+["had", "tuve (have)", "I had a good weekend.", "Tuve un buen fin de semana."]],
 g:{t:"Pasado simple: lo que ya hiciste",p:["Verbos regulares: + -ed. watch → watched, visit → visited, fix → fixed.","Irregulares muy comunes: go → went, do → did, have → had, buy → bought, eat → ate, see → saw.","Pregunta y negativo usan did + verbo base: Did you watch the game? → Yes, I did. / No, I didn't."],
-ex:[["We visited my wife's family.","Visitamos a la familia de mi esposa."],["I went to the store.","Fui a la tienda."],["Did you watch the game?","¿Viste el partido?"],["No, I didn't.","No, no lo vi."]],
+ex:[["We visited Julie's family.","Visitamos a la familia de Julie."],["I went to the store.","Fui a la tienda."],["Did you watch the game?","¿Viste el partido?"],["No, I didn't.","No, no lo vi."]],
 q:[["Yesterday I ___ the game.",["watched","watch","watching"],"Ayer → pasado → watched."],["___ you go to the park?",["Did","Do","Are"],"Pregunta en pasado → Did."],["I ___ a new phone.",["bought","buyed","buy"],"buy es irregular: bought."]]},
 tip:"Pronuncia -ed SIN la «e»: watched = «wacht», fixed = «fikst». Solo suena «id» después de t o d: visited, needed. «How was your weekend?» es la pregunta de todos los lunes.",
-sp:[["We visited my wife's family.","Visitamos a la familia de mi esposa."],["I went to the store.","Fui a la tienda."],["I bought a new phone.","Compré un teléfono nuevo."],["I fixed the toilet yesterday.","Arreglé el inodoro ayer."]],
-d:{who:"Compañero (el lunes)",l:[["Hey! How was your weekend?","¡Hola! ¿Cómo estuvo tu fin de semana?"],{i:"Di: estuvo bien. Visitamos a la familia de mi esposa.",o:["It was good. We visited my wife's family.","It is good. We visit my wife family.","It was good. We visited the family of my wife's."]},["Nice! Did you watch the game?","¡Qué bien! ¿Viste el partido?"],{i:"Di: sí, lo vi en casa.",o:["Yes, I watched it at home.","Yes, I watch it in home.","Yes, I watched in the house it."]},["What else did you do?","¿Qué más hiciste?"],{i:"Di: fui a la tienda y compré un teléfono nuevo.",o:["I went to the store and bought a new phone.","I goed to the store and buyed a new phone.","I go to the store and buy a new phone yesterday."]}]},
+sp:[["We visited Julie's family.","Visitamos a la familia de Julie."],["I went to the store.","Fui a la tienda."],["I bought a new phone.","Compré un teléfono nuevo."],["I fixed the toilet yesterday.","Arreglé el inodoro ayer."]],
+d:{who:"Compañero (el lunes)",l:[["Hey! How was your weekend?","¡Hola! ¿Cómo estuvo tu fin de semana?"],{i:"Di: estuvo bien. Visitamos a la familia de Julie.",o:["It was good. We visited Julie's family.","It is good. We visit Julie family.","It was good. We visited the family of Julie's."]},["Nice! Did you watch the game?","¡Qué bien! ¿Viste el partido?"],{i:"Di: sí, lo vi en casa.",o:["Yes, I watched it at home.","Yes, I watch it in home.","Yes, I watched in the house it."]},["What else did you do?","¿Qué más hiciste?"],{i:"Di: fui a la tienda y compré un teléfono nuevo.",o:["I went to the store and bought a new phone.","I goed to the store and buyed a new phone.","I go to the store and buy a new phone yesterday."]}]},
 r:{h:"Daily report – December 2",x:["Completed:","Unit 410 – replaced the bedroom window.","Unit 115 – checked the AC and replaced the filter. The AC is working now.","Pending:","Unit 212 – dishwasher not working. Ordered parts; they arrive Friday.","Notes: The smoke detector in the Building C hallway is beeping. It needs a new battery."],
 q:[["What did he do in unit 115?","¿Qué hizo en la 115?",["Checked the AC and replaced the filter","Replaced the window","Fixed the dishwasher"]],["Why is unit 212 pending?","¿Por qué está pendiente la 212?",["He is waiting for parts","The resident is not home","There is a pet"]],["What does the smoke detector need?","¿Qué necesita el detector?",["A new battery","A new filter","A ladder"]]]},
 wf:[["How was your weekend?","It was good. I…","Estuvo bien. Yo…"],["What did you do yesterday?","I went to work and I cooked dinner.","Fui a trabajar e hice la cena."],["Did you watch the game?","Yes, I did. / No, I didn't.","Sí. / No."]]},
@@ -322,7 +357,10 @@ w:[["call back","devolver la llamada","I'll call you back.","Le devuelvo la llam
 ["account","cuenta","What is your account number?","¿Cuál es su número de cuenta?"],
 ["quote","cotización","Can you send me a quote?","¿Me puede mandar una cotización?"],
 ["arrive","llegar","What time will you arrive?","¿A qué hora va a llegar?"],
-["text","mandar un mensaje de texto","Can you text me the address?","¿Me manda la dirección por mensaje?"]],
+["text","mandar un mensaje de texto","Can you text me the address?","¿Me manda la dirección por mensaje?"],
+["wrong number", "número equivocado", "Sorry, wrong number.", "Perdón, número equivocado."],
+["voicemail", "buzón de voz", "Please leave a voicemail.", "Por favor deje un mensaje de voz."],
+["press", "oprimir", "Press 2 for Spanish.", "Oprima 2 para español."]],
 g:{t:"El futuro: will y going to",p:["will = decisión o promesa en el momento: I'll call you back. I'll send it today.","going to = plan ya decidido: We're going to visit my family on Sunday.","Contracciones: I will → I'll. will not → won't."],
 ex:[["I'll call you back.","Le devuelvo la llamada."],["I won't be late.","No voy a llegar tarde."],["We're going to visit my family on Sunday.","Vamos a visitar a mi familia el domingo."],["What time will you arrive?","¿A qué hora va a llegar?"]],
 q:[["I ___ call you back in ten minutes.",["will","going","am"],"Promesa en el momento → will."],["We're ___ visit my family on Sunday.",["going to","will to","go to"],"Plan → going to + verbo."],["El negativo de «will» es:",["won't","willn't","don't will"],"will not = won't."]]},
@@ -341,7 +379,10 @@ w:[["emergency","emergencia","This is an emergency.","Esto es una emergencia."],
 ["fire alarm","alarma de incendio","The fire alarm is going off.","La alarma de incendio está sonando."],
 ["ambulance","ambulancia","Please send an ambulance.","Por favor manden una ambulancia."],
 ["evacuate","evacuar","Everyone must evacuate the building.","Todos deben evacuar el edificio."],
-["call 911","llamar al 911","Call 911 right now.","Llama al 911 ahora mismo."]],
+["call 911","llamar al 911","Call 911 right now.","Llama al 911 ahora mismo."],
+["fire", "incendio, fuego", "There is a fire in the kitchen.", "Hay un incendio en la cocina."],
+["injured", "herido", "A man is injured.", "Un hombre está herido."],
+["police", "policía", "Call the police.", "Llama a la policía."]],
 g:{t:"Obligación y prohibición",p:["have to / must = tener que, deber. You have to shut off the gas. Everyone must evacuate.","Con he/she/it: has to (He has to call the manager).","Prohibición: must not o Don't + verbo. You must not use the elevator. Don't turn on the lights.","don't have to = no es necesario (¡no es prohibición!)."],
 ex:[["You have to shut off the water.","Tienes que cerrar el agua."],["Everyone must evacuate.","Todos deben evacuar."],["Don't use the elevator.","No uses el elevador."],["You don't have to call 911.","No es necesario llamar al 911."]],
 q:[["You ___ shut off the gas.",["have to","has to","having to"],"you → have to."],["In a fire, you ___ use the elevator.",["must not","must","have to"],"Prohibido → must not."],["Gas smell: ___ turn on the lights.",["Don't","Must","Have to"],"Con olor a gas NO se prenden las luces."]]},
@@ -354,11 +395,11 @@ wf:[["I smell gas! What do I do?","Don't turn on the lights. Go outside.","No pr
 
 {rv:1,t:"Repaso de la semana 2",te:"Week 2 review",w:[],
 g:{t:"Los tiempos que ya usas",p:["Ahora: I'm cooking dinner. · Pasado: I went to the store. Did you watch the game? · Futuro: I'll call you back. We're going to visit my family.","Instrucciones: Take this medicine. Don't use the elevator. · Obligación: You have to shut off the water. · Pedir: I'd like a coffee."],
-ex:[["I'm cooking dinner right now.","Estoy haciendo la cena ahora mismo."],["We visited my wife's family.","Visitamos a la familia de mi esposa."],["I'll call you back.","Le devuelvo la llamada."],["I'd like a chicken sandwich.","Quisiera un sándwich de pollo."]],
+ex:[["I'm cooking dinner right now.","Estoy haciendo la cena ahora mismo."],["We visited Julie's family.","Visitamos a la familia de Julie."],["I'll call you back.","Le devuelvo la llamada."],["I'd like a chicken sandwich.","Quisiera un sándwich de pollo."]],
 q:[["Yesterday I ___ to the doctor.",["went","go","am going"],"Yesterday → pasado: went."],["On Sunday we're ___ visit my family.",["going to","will","go"],"Plan → going to."],["Right now she ___ TV.",["is watching","watched","watch"],"Right now → is + -ing."]]},
 tip:"Dos semanas: ya tienes más de 90 palabras para la vida diaria y el trabajo. Sigue con el repaso diario, aunque sean 10 minutos.",
 sp:[["I'm cooking dinner right now.","Estoy haciendo la cena ahora mismo."],["I went to the doctor yesterday.","Fui al doctor ayer."],["I'd like a coffee, please.","Quisiera un café, por favor."],["I'll call you back.","Le devuelvo la llamada."]],
-d:{who:"Amiga de tu esposa",l:[["Hi! How are you? I heard you were sick.","¡Hola! ¿Cómo estás? Supe que estabas enfermo."],{i:"Di que sí, fuiste al doctor el lunes, pero ya te sientes bien.",o:["Yes, I went to the doctor on Monday, but I feel good now.","Yes, I go to the doctor on Monday, but I feel good now.","Yes, I went to doctor in Monday, but I am feel good."]},["Good! What are you doing this weekend?","¡Qué bien! ¿Qué vas a hacer este fin de semana?"],{i:"Di que van a visitar a tu familia el domingo.",o:["We're going to visit my family on Sunday.","We going to visit my family in Sunday.","We will visiting my family on Sunday."]},["That's nice. Your English is getting better!","Qué bien. ¡Tu inglés está mejorando!"],{i:"Da las gracias y di que practicas todos los días.",o:["Thank you! I practice every day.","Thank you! I practicing every day.","Thank you! I practice all the days."]}]},
+d:{who:"Amiga de Julie",l:[["Hi! How are you? I heard you were sick.","¡Hola! ¿Cómo estás? Supe que estabas enfermo."],{i:"Di que sí, fuiste al doctor el lunes, pero ya te sientes bien.",o:["Yes, I went to the doctor on Monday, but I feel good now.","Yes, I go to the doctor on Monday, but I feel good now.","Yes, I went to doctor in Monday, but I am feel good."]},["Good! What are you doing this weekend?","¡Qué bien! ¿Qué vas a hacer este fin de semana?"],{i:"Di que van a visitar a tu familia el domingo.",o:["We're going to visit my family on Sunday.","We going to visit my family in Sunday.","We will visiting my family on Sunday."]},["That's nice. Your English is getting better!","Qué bien. ¡Tu inglés está mejorando!"],{i:"Da las gracias y di que practicas todos los días.",o:["Thank you! I practice every day.","Thank you! I practicing every day.","Thank you! I practice all the days."]}]},
 r:{h:"Email from the property manager",x:["Hi team,","Great work this week! We completed 46 work orders. 5 are still pending – 3 are waiting for parts.","Next week: On Monday, the electrician is going to check all the outlets in Building B.","On Wednesday, we are going to test the fire alarms. Residents must get a notice 48 hours before.","Thanks, Karen"],
 q:[["How many work orders were completed?","¿Cuántas órdenes se terminaron?",["46","5","3"]],["What is happening on Wednesday?","¿Qué pasa el miércoles?",["A fire alarm test","An outlet check","Painting"]],["What must happen 48 hours before?","¿Qué debe pasar 48 horas antes?",["Residents must get a notice","The electrician arrives","The parts arrive"]]]},
 wf:[["What did you do this week?","I went to work and I practiced English.","Fui a trabajar y practiqué inglés."],["What are you going to do this weekend?","I'm going to…","Voy a…"],["How is your English?","My English is getting better!","¡Mi inglés está mejorando!"]]}
@@ -373,6 +414,8 @@ const addDays=(s,n)=>{const[y,m,d]=s.split("-").map(Number);return ds(new Date(y
 const blank=()=>({v:1,name:"",done:{},cards:{},log:{},skills:{},updated:0});
 let st=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.v)st=Object.assign(blank(),s)}catch(e){}
+let L=[];function build(){const n=JSON.stringify(st.name||"Alex").slice(1,-1);L=JSON.parse(JSON.stringify(L0).split("{N}").join(n))}
+build();
 let DB=null,REF=null,sync="local",wTimer=null,writing=false,pend=false;
 function save(){st.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
  if(REF){clearTimeout(wTimer);wTimer=setTimeout(push,1200)}}
@@ -380,7 +423,7 @@ async function push(){if(!REF)return;if(writing){pend=true;return}writing=true;
  try{await REF.set(JSON.parse(JSON.stringify(st)));sync="db"}catch(e){sync="err"}
  writing=false;if(pend){pend=false;push()}}
 const dataOf=s=>{if(!s)return null;if(typeof s.data==="function")return s.data();if(s.data&&typeof s.data==="object")return s.data;return s.v?s:null};
-function adopt(r){if(r&&r.v&&(r.updated||0)>(st.updated||0)){st=Object.assign(blank(),r);try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}return true}return false}
+function adopt(r){if(r&&r.v&&(r.updated||0)>(st.updated||0)){st=Object.assign(blank(),r);build();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}return true}return false}
 
 /* ============ AUDIO ============ */
 let voice=null,TTS=null;
@@ -421,7 +464,7 @@ function home(){
  if(c){const l=L[c-1],due=dueIds().length,stp=stepsFor(c);
   tk=`<div class="ticket"><div class="hd"><span>Lección ${c} de ${L.length}</span><span>${l.rv?"Repaso":"Hoy"}</span></div><div class="bd">
   <h2>${esc(l.t)}</h2><div class="en">${esc(l.te)}</div>
-  <div class="fields"><div>Tiempo<b>20–25 min</b></div><div>${l.rv?"Palabras a repasar":"Palabras nuevas"}<b>${l.rv?16:l.w.length}</b></div><div>Repaso pendiente<b>${l.rv?"—":due}</b></div><div>Racha<b>${sk} ${sk===1?"día":"días"}</b></div></div>
+  <div class="fields"><div>Tiempo<b>20–25 min</b></div><div>${l.rv?"Palabras a repasar":"Palabras nuevas"}<b>${l.rv?20:l.w.length}</b></div><div>Repaso pendiente<b>${l.rv?"—":due}</b></div><div>Racha<b>${sk} ${sk===1?"día":"días"}</b></div></div>
   <ul class="steps">${stp.map(s=>`<li><span class="box"></span>${STEPN[s]}</li>`).join("")}</ul>
   <button class="btn" data-act="start" data-n="${c}">Empezar lección</button></div></div>`;}
  else tk=`<div class="ticket"><div class="hd"><span>Semanas 1 y 2</span><span>Completadas</span></div><div class="bd"><h2>¡Terminaste las primeras 14 lecciones!</h2><p>Sigue con el repaso diario mientras llegan las lecciones de la semana 3.</p>${dueIds().length?`<button class="btn" data-act="revonly">Repasar ${dueIds().length} palabras</button>`:`<p class="note">No hay palabras pendientes de repaso hoy.</p>`}</div></div>`;
@@ -429,8 +472,8 @@ function home(){
  <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} palabras aprendidas</span></div></div></div>
  <div class="wrap">${tk}
  <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)}${n===7||n===14?" · semana "+(n/7):""}</small></span>${dn?`<span class="tag ok">Hecha · ${dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
- <section class="sec howto"><h2>Cómo usar la app</h2><div class="card"><p><b>Una lección al día</b> (20–25 min). Si un día tienes poco tiempo, haz solo el repaso.</p><p><b>Di todo en voz alta.</b> Escuchar no basta: la boca también tiene que aprender.</p><p><b>Para hablar:</b> toca «Hablar» y di la frase; la app la revisa. La primera vez el iPhone pedirá permiso para el micrófono: elige «Permitir». Si algo falla, toca el cuadro de texto y usa el micrófono del teclado.</p><p><b>Abre la app siempre en Safari</b> (el ícono en tu pantalla de inicio la abre ahí).</p><p><b>Toca cualquier botón con bocina</b> para escuchar; «Lento» la repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio.</p><p class="note">Las palabras que fallas regresan en el repaso hasta que se quedan.</p></div></section>
- <section class="sec"><a class="btn alt" href="#panel">Panel para tu esposa (in English)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
+ <section class="sec howto"><h2>Cómo usar la app</h2><div class="card"><p><b>Una lección al día</b> (20–25 min). Si un día tienes poco tiempo, haz solo el repaso.</p><p><b>Di todo en voz alta.</b> Escuchar no basta: la boca también tiene que aprender.</p><p><b>Practica con Julie:</b> al final de cada lección hay 3 preguntas para contestar con ella, sin ver la pantalla.</p><p><b>Para hablar:</b> toca «Hablar» y di la frase; la app la revisa. La primera vez el iPhone pedirá permiso para el micrófono: elige «Permitir». Si algo falla, toca el cuadro de texto y usa el micrófono del teclado.</p><p><b>Abre la app siempre en Safari</b> (el ícono en tu pantalla de inicio la abre ahí).</p><p><b>Toca cualquier botón con bocina</b> para escuchar; «Lento» la repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio.</p><p class="note">Las palabras que fallas regresan en el repaso hasta que se quedan.</p></div></section>
+ <section class="sec"><a class="btn alt" href="#panel">Panel para Julie (in English)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
 }
 
 /* ============ SESSION ============ */
@@ -439,7 +482,7 @@ function rec(k,ok){(S.sk[k]=S.sk[k]||[0,0])[1]++;if(ok)S.sk[k][0]++}
 function begin(){const k=S.steps[S.i];if(!k)return finish();
  const l=S.l;
  if(k==="review"){let ids;
-  if(l.rv&&!S.rev){const pool=[];wk(S.n).forEach(d=>L[d-1].w.forEach((_,i)=>pool.push(d+"-"+i)));ids=shuf(pool).slice(0,16)}
+  if(l.rv&&!S.rev){const pool=[];wk(S.n).forEach(d=>L[d-1].w.forEach((_,i)=>pool.push(d+"-"+i)));ids=shuf(pool).slice(0,20)}
   else ids=dueIds().slice(0,S.rev?30:15);
   if(!ids.length){S.i++;return begin()}
   S.q=ids.map((id,j)=>({id,m:j%2,again:0}));S.qi=0;S.flip=0}
@@ -463,7 +506,7 @@ const sbtn=(t,lbl="Escuchar",slow)=>`<button class="say" data-act="say" data-t="
 
 function quizBlock(it,prompt){const p=S.pk;
  return `${prompt}<div class="opts">${it.o.map((o,i)=>`<button class="opt ${p!=null?(i===it.a?"r":i===p?"w":""):""}" data-act="pick" data-i="${i}" ${p!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div>
- ${p!=null?`<div class="fb ${p===it.a?"ok":"no"}">${p===it.a?"¡Correcto!":"La respuesta es: "+esc(it.o[it.a])}${it.why?" "+esc(it.why):""}</div>${it.after||""}<div style="margin-top:14px"><button class="btn" data-act="qnext">Siguiente</button></div>`:""}`}
+ ${p!=null?`<div class="fb ${p===it.a?"ok":"no"}">${p===it.a?"¡Correcto, "+esc(st.name)+"!":"La respuesta es: "+esc(it.o[it.a])}${it.why?" "+esc(it.why):""}</div>${it.after||""}<div style="margin-top:14px"><button class="btn" data-act="qnext">Siguiente</button></div>`:""}`}
 
 function render(){const k=S.steps[S.i],l=S.l;
  if(k==="review"){const c=S.q[S.qi],w=word(c.id),en=w[0],es=w[1];
@@ -495,9 +538,9 @@ function render(){const k=S.steps[S.i],l=S.l;
  else if(k==="speak"){const p=l.sp[S.pi],r=S.res;
   shell(`<div class="inst">1. Escucha. 2. Repítela en voz alta. 3. ${S.dict?"Toca <b>«Hablar»</b> y dila. Si no funciona, toca el cuadro y usa el <b>micrófono del teclado</b>.":"Toca el cuadro y usa el <b>micrófono del teclado</b> para decirla."}</div>
   <div class="card"><div class="note">Frase ${S.pi+1} de ${l.sp.length}</div><h2 style="margin-top:6px">${esc(p[0])}</h2><div class="en">${esc(p[1])}</div>
-  <div class="row" style="margin-top:10px">${sbtn(p[0])}${sbtn(p[0],"Lento",1)}</div>${S.dict?`<button class="btn" data-act="dict" style="margin-top:12px;background:${S.listening?"var(--bad)":"var(--or)"};color:#fff">${S.listening?"Escuchando… toca para terminar":"Hablar"}</button>`:""}${S.srErr?`<div class="fb no">${esc(S.srErr)}</div>`:""}
+  <div class="row" style="margin-top:10px">${sbtn(p[0])}${sbtn(p[0],"Lento",1)}</div>${S.dict?`<button class="btn" data-act="dict" style="margin-top:12px;background:${S.listening?"var(--badb)":"var(--gr)"};color:${S.listening?"var(--bad)":"var(--grt)"}">${S.listening?"Escuchando… toca para terminar":"Hablar"}</button>`:""}${S.srErr?`<div class="fb no">${esc(S.srErr)}</div>`:""}
   <input class="in" id="said" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Toca aquí y habla con el micrófono" value="${esc(S.said||"")}">
-  ${r?`<div class="fb ${r.ok?"ok":"no"}">${r.ok?"¡Muy bien!":"Casi. Las palabras en rojo no se escucharon. Inténtalo otra vez."} (${r.pc}%)<div style="margin-top:6px">${r.ws.map(w=>`<span class="wd ${w[1]?"y":"n"}">${esc(w[0])}</span>`).join(" ")}</div></div>`:""}
+  ${r?`<div class="fb ${r.ok?"ok":"no"}">${r.ok?"¡Muy bien, "+esc(st.name)+"!":"Casi. Las palabras en rojo no se escucharon. Inténtalo otra vez."} (${r.pc}%)<div style="margin-top:6px">${r.ws.map(w=>`<span class="wd ${w[1]?"y":"n"}">${esc(w[0])}</span>`).join(" ")}</div></div>`:""}
   <div class="row" style="margin-top:14px">${r&&!r.ok?`<button class="btn alt" data-act="pskip">Siguiente</button>`:""}${r&&r.ok?`<button class="btn" data-act="pnext">Siguiente</button>`:`<button class="btn" data-act="check">Revisar</button>`}</div>
   ${!r?`<button class="x" data-act="pskip" style="margin-top:8px">No puedo hablar ahora</button>`:""}</div>`)}
  else if(k==="dialog"){const ls=l.d.l,cur=ls[S.di];
@@ -522,8 +565,8 @@ function finish(){
  const l=S.l,nx=S.rev?0:curDay();
  app.innerHTML=`<div class="wrap" style="padding-top:24px"><div class="card" style="text-align:center"><span class="stamp">Completada</span>
  <h2>${S.rev?"Repaso terminado":"Lección "+S.n+": "+esc(l.t)}</h2><div class="fields" style="text-align:left"><div>Resultado<b>${sc}%</b></div><div>Tiempo<b>${mins} min</b></div><div>Racha<b>${streak()} ${streak()===1?"día":"días"}</b></div><div>Palabras aprendidas<b>${learned()}</b></div></div>
- <p class="note">${sc>=85?"Excelente trabajo. Mañana sigue la siguiente lección.":sc>=65?"Buen trabajo. Las palabras difíciles regresarán en tu repaso.":"Es normal al principio. Si quieres, repite esta lección mañana antes de seguir."}</p></div>
- ${S.rev?"":`<div class="wife"><h3>Práctica con tu esposa (5 min)</h3><p class="note" style="margin:6px 0 0">Ella pregunta en inglés; tú contestas en inglés, sin ver la pantalla.</p><ol>${l.wf.map(w=>`<li><b>${esc(w[0])}</b><br>→ ${esc(w[1])} <span class="note">(${esc(w[2])})</span></li>`).join("")}</ol></div>`}
+ <p class="note">${esc(st.name)}: ${sc>=85?"Excelente trabajo. Mañana sigue la siguiente lección.":sc>=65?"Buen trabajo. Las palabras difíciles regresarán en tu repaso.":"Es normal al principio. Si quieres, repite esta lección mañana antes de seguir."}</p></div>
+ ${S.rev?"":`<div class="wife"><h3>${esc(st.name)}, practica con Julie (5 min)</h3><p class="note" style="margin:6px 0 0">Julie pregunta en inglés; tú contestas en inglés, sin ver la pantalla.</p><ol>${l.wf.map(w=>`<li><b>${esc(w[0])}</b><br>→ ${esc(w[1])} <span class="note">(${esc(w[2])})</span></li>`).join("")}</ol></div>`}
  <div style="margin-top:16px"><button class="btn" data-act="home">Terminar</button></div></div>`;
  S=null;window.scrollTo(0,0)}
 
@@ -562,7 +605,7 @@ const act={
   S.qi++;S.flip=0;if(S.qi>=S.q.length){save();next()}else render()},
  wprev:()=>{S.wi--;render()},
  wnext:()=>{const l=S.l;if(S.wi<l.w.length-1){S.wi++;render();return}
-  S.ph="quiz";S.items=shuf(l.w.map((w,i)=>[w,i])).slice(0,5).map(([w,i])=>{const m=mk(w[1],shuf(l.w.filter(x=>x!==w)).slice(0,2).map(x=>x[1]));return{en:w[0],id:S.n+"-"+i,o:m.o,a:m.a}});S.ii=0;S.pk=null;render()},
+  S.ph="quiz";S.items=shuf(l.w.map((w,i)=>[w,i])).slice(0,6).map(([w,i])=>{const m=mk(w[1],shuf(l.w.filter(x=>x!==w)).slice(0,2).map(x=>x[1]));return{en:w[0],id:S.n+"-"+i,o:m.o,a:m.a}});S.ii=0;S.pk=null;render()},
  gquiz:()=>{S.ph="quiz";S.items=S.l.g.q.map(q=>{const m=mk(q[1][0],q[1].slice(1));return{q:q[0],o:m.o,a:m.a,why:q[2]}});S.ii=0;S.pk=null;render()},
  pick:b=>{if(S.pk!=null)return;const it=S.items[S.ii];S.pk=+b.dataset.i;const ok=S.pk===it.a,k=S.steps[S.i];
   rec(k==="words"?"words":k,ok);if(k==="words"&&!ok&&it.id){const cd=st.cards[it.id];if(cd)cd.miss=(cd.miss||0)+1;S.miss=(S.miss||[]).concat(it.id)}
@@ -593,7 +636,8 @@ const act={
    render();return}if(S.listening){try{await d.stop()}catch(e){}return}
   const el=document.getElementById("said");if(el)el.value="";S.said="";
   d.start().catch(()=>{S.listening=false;render()})},
- savename:()=>{const v=document.getElementById("nm").value.trim().slice(0,30);st.name=v;save();panel()},
+ setname:()=>{const v=(document.getElementById("nm0").value||"").trim().slice(0,30);if(!v){document.getElementById("nmerr").hidden=false;return}st.name=v.charAt(0).toUpperCase()+v.slice(1);build();save();route()},
+ savename:()=>{const v=document.getElementById("nm").value.trim().slice(0,30);st.name=v;build();save();panel()},
  copy:()=>{const t=report(),m=document.getElementById("msg");
   try{navigator.clipboard.writeText(t).then(()=>{m.textContent="Report copied. Paste it in a text or note."},()=>{m.textContent=t})}catch(e){m.textContent=t}},
  reset:()=>dialog(`<h3>Reset all progress?</h3><p>This erases his lessons, words and streak on every device. It can't be undone.</p><div class="row"><button class="btn alt" data-act="mclose">Cancel</button><button class="btn" data-act="mreset" style="background:var(--bad)">Erase everything</button></div>`),
@@ -602,8 +646,13 @@ const act={
 function adv(){S.pi++;S.res=null;S.said="";S.srErr="";S.pass=false;S.tried=false;if(S.pi>=S.l.sp.length)next();else render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;if(b.tagName==="A")return;const f=act[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
 document.addEventListener("input",e=>{if(e.target.id==="said"&&S)S.said=e.target.value});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="said"){e.preventDefault();act.check()}});
-function route(){if(S)return;if(location.hash==="#panel")panel();else home();window.scrollTo(0,0)}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="said"){e.preventDefault();act.check()}if(e.key==="Enter"&&e.target.id==="nm0"){e.preventDefault();act.setname()}});
+function welcome(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Enséñame inglés</h1><p>Inglés para la vida diaria y el trabajo.</p></div></div>
+ <div class="wrap"><div class="ticket"><div class="hd"><span>Bienvenido</span><span>Welcome</span></div><div class="bd"><h2>¿Cómo te llamas?</h2><div class="en">What's your name?</div>
+ <p>La app va a usar tu nombre en las lecciones y en las conversaciones.</p><label for="nm0" class="note">Tu nombre</label>
+ <input class="in" id="nm0" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Por ejemplo: Juan">
+ <p class="fb no" id="nmerr" hidden>Escribe tu nombre para empezar.</p><div style="margin-top:14px"><button class="btn" data-act="setname">Empezar</button></div></div></div></div>`}
+function route(){if(S)return;if(!st.name&&location.hash!=="#panel")welcome();else if(location.hash==="#panel")panel();else home();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{if(S){S=null}route()});
 route();
 
