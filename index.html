@@ -742,9 +742,11 @@ let st=blank();
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.v)st=Object.assign(blank(),s)}catch(e){}
 let L=[];function build(){const n=JSON.stringify(st.name||"Alex").slice(1,-1);L=JSON.parse(JSON.stringify(L0).split("{N}").join(n))}
 build();
-let DB=null,REF=null,sync="local",wTimer=null,writing=false,pend=false;
+let FB=null,fbUser=null;let DB=null,REF=null,sync="local",wTimer=null,writing=false,pend=false;
 function save(){st.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
- if(REF){clearTimeout(wTimer);wTimer=setTimeout(push,1200)}}
+ if(REF){clearTimeout(wTimer);wTimer=setTimeout(push,1200)}
+ if(fbUser)fbPushSoon()}
+function localSave(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 async function push(){if(!REF)return;if(writing){pend=true;return}writing=true;
  try{await REF.set(JSON.parse(JSON.stringify(st)));sync="db"}catch(e){sync="err"}
  writing=false;if(pend){pend=false;push()}}
@@ -983,8 +985,9 @@ function home(){
  <div class="chips"><span class="chip">Racha: ${sk} ${sk===1?"día":"días"}</span><span class="chip">${Object.keys(st.done).length}/${L.length} lecciones</span><span class="chip">${learned()} ${learned()===1?"palabra aprendida":"palabras aprendidas"}</span><span class="chip">${(st.pts||0).toLocaleString("es-MX")} puntos · Nivel ${lvl(st.pts||0)}</span></div>${(()=>{const p=st.pts||0,L1=lvl(p),a=LEVELS[L1-1],b=LEVELS[L1]||a+2000;return `<div class="lvl" title="Hacia el nivel ${L1+1}"><i style="width:${Math.min(100,Math.round((p-a)/(b-a)*100))}%"></i></div><p class="note" style="margin:4px 0 0;color:var(--bandink)">${(b-p).toLocaleString("es-MX")} puntos para el nivel ${L1+1}</p>`})()}</div></div>
  <div class="wrap">${tk}${dayCard}
  <section class="sec"><h2>Todas las lecciones</h2><div class="list">${L.map((l,i)=>{const n=i+1,dn=st.done[n],ok=avail(n);return `<button class="li" data-act="start" data-n="${n}" ${ok?"":"disabled"}><span class="n">${n}</span><span class="t">${esc(l.t)}<small>${esc(l.te)} · semana ${Math.ceil(n/7)}${l.rv?" · prueba semanal":""}</small></span>${dn?`<span class="tag ok">${dn.mx>=80?"Dominada":"Hecha"} · ${dn.mx!=null?dn.mx:dn.s}%</span>`:ok?`<span class="tag go">Disponible</span>`:`<span class="tag">Bloqueada</span>`}</button>`}).join("")}</div></section>
+ ${FB&&!fbUser?`<section class="sec"><div class="card" style="border:2px solid var(--gr)"><h3>Guarda tu progreso en la nube</h3><p style="margin:8px 0 12px">Así no pierdes tus lecciones, puntos y racha si se borra el historial de Safari o si cambias de teléfono. Solo toma un minuto.</p><a class="btn" href="#nube">Guardar mi progreso en la nube</a></div></section>`:""}
  <section class="sec"><h2>¿Necesitas ayuda?</h2><div class="card"><p style="margin:0 0 12px">Cómo funcionan las lecciones, el micrófono y el repaso, todo explicado en español.</p><a class="btn alt" href="#ayuda">Ayuda: cómo usar la app</a></div></section>
- <section class="sec"><a class="btn alt" href="#panel">Progreso (para Julie, en inglés)</a><p class="note" style="text-align:center">${sync==="db"?"Progreso guardado en la nube.":"Tu progreso se guarda en este teléfono."}</p></section></div>`;
+ <section class="sec"><a class="btn alt" href="#panel">Progreso (para Julie, en inglés)</a><p class="note" style="text-align:center">${fbUser?"Progreso guardado en la nube ("+esc(fbUser.email||"cuenta de Google")+"). <a href='#nube'>Cuenta y respaldo</a>":"Tu progreso se guarda solo en este teléfono. <a href='#nube'>Guardarlo en la nube</a>"}</p></section></div>`;
 }
 
 /* ============ SESSION ============ */
@@ -1174,7 +1177,7 @@ function panel(){
  <div class="card"><h3>Lessons</h3><p class="note">Final check = the end-of-lesson mastery quiz (80% or more = mastered). Use <b>Preview</b> to read a lesson's full content, or <b>Try it</b> to go through it yourself. Nothing you do there is saved to his progress.</p><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Lesson</th><th class="r">Final check</th><th class="r">Last done</th><th>Preview</th></tr></thead><tbody>${L.map((l,i)=>{const d=st.done[i+1];return `<tr><td>${i+1}</td><td>${esc(l.te)}</td><td class="r">${d?(d.mx!=null?d.mx+"%"+(d.mx>=80?" ✓":""):"—"):"—"}</td><td class="r">${d?d.d:"—"}</td><td><a href="#preview-${i+1}">Preview</a> · <button class="x" style="min-height:32px;padding:0" data-act="tryp" data-n="${i+1}">Try it</button></td></tr>`}).join("")}</tbody></table></div></div>
  <div class="card"><h3>Settings</h3><label for="nm" class="note">His name (shown on his home screen)</label><input class="in" id="nm" value="${esc(st.name)}" maxlength="30" style="margin-top:6px">
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="savename">Save name</button><button class="btn sm alt" data-act="copy">Copy progress report</button><button class="btn sm alt" data-act="reset">Reset all progress</button></div>
- <p class="note" id="msg">${sync==="db"?"Progress syncs between his phone and yours.":"Progress is saved on this device only."}</p></div>
+ <p class="note" id="msg">${fbUser?"Progress is saved in the cloud ("+esc(fbUser.email||"Google account")+"). It syncs on any device where he signs in.":"Progress is saved on this device only. He can turn on cloud saving from his home screen."}</p></div>
  <a class="btn alt" href="#">Back to his lessons</a></div>`;}
 function preview(n){const l=L[n-1];if(!l){panel();return}const s=SND[n];
  const sec=(t,b)=>`<div class="card"><h3>${t}</h3>${b}</div>`;
@@ -1285,7 +1288,7 @@ const HELP=[
 ["Escuchar","Toca cualquier botón con bocina para escuchar. «Lento» lo repite despacio. Si no oyes nada, sube el volumen y quita el modo silencio del iPhone. Con audífonos es más fácil."],
 ["Practica con Julie","Al final de cada lección hay 3 preguntas. Julie te pregunta en inglés y tú contestas en inglés, sin ver la pantalla. Son 5 minutos que valen mucho."],
 ["Tu rutina","Elige una hora fija (por ejemplo, después de cenar) y pon una alarma diaria en el iPhone. Para tener la app a la mano: en Safari toca <b>Compartir</b> → <b>Agregar a pantalla de inicio</b>. Abre la app siempre desde ese ícono o desde Safari."],
-["Tu progreso","Tu progreso se guarda en este iPhone. No borres el historial ni los datos de sitios web de Safari, porque se perdería."]];
+["Tu progreso","Entra con tu cuenta en «Guardar mi progreso en la nube» y tu progreso se guarda solo. Así no se pierde si se borra el historial de Safari o si cambias de teléfono: solo vuelve a entrar con la misma cuenta. También puedes guardar un respaldo en archivo."]];
 const helpHTML=()=>HELP.map(x=>`<div class="card"><h3>${x[0]}</h3><p style="margin:8px 0 0">${x[1]}</p></div>`).join("");
 function ayuda(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Ayuda</h1><p>Cómo usar Enséñame inglés.</p></div></div><div class="wrap" style="margin-top:-40px">${helpHTML()}<div style="margin-top:16px"><a class="btn" href="#">Volver a mis lecciones</a></div></div>`}
 const INTRO=[
@@ -1301,9 +1304,61 @@ function welcome(){app.innerHTML=`<div class="top"><div class="wrap"><h1>Enséñ
  <p>La app va a usar tu nombre en las lecciones y en las conversaciones.</p><label for="nm0" class="note">Tu nombre</label>
  <input class="in" id="nm0" maxlength="30" autocomplete="given-name" autocapitalize="words" placeholder="Por ejemplo: Juan">
  <p class="fb no" id="nmerr" hidden>Escribe tu nombre para empezar.</p><div style="margin-top:14px"><button class="btn" data-act="setname">Empezar</button></div></div></div></div>`}
-function route(){if(S)return;const hs=location.hash;if(/^#preview-\d+$/.test(hs))preview(+hs.slice(9));else if(hs==="#plan")planPage();else if(hs==="#panel")panel();else if(hs==="#ayuda")ayuda();else if(!st.name)welcome();else if(!st.introDone)intro();else home();window.scrollTo(0,0)}
+function route(){if(S)return;const hs=location.hash;if(/^#preview-\d+$/.test(hs))preview(+hs.slice(9));else if(hs==="#plan")planPage();else if(hs==="#nube")cloudPage();else if(hs==="#panel")panel();else if(hs==="#ayuda")ayuda();else if(!st.name)welcome();else if(!st.introDone)intro();else home();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{if(S){S=null}route()});
 route();
+
+/* ============ FIREBASE CLOUD SAVING ============ */
+const FBCFG={apiKey:"AIzaSyCWGAO1veiyIH1BCfPC1Iz3FJMFqap-SXI",authDomain:"ensename-ingles.firebaseapp.com",projectId:"ensename-ingles",storageBucket:"ensename-ingles.firebasestorage.app",messagingSenderId:"509897540846",appId:"1:509897540846:web:024dcb201abb979a741fff"};
+const FBV="https://www.gstatic.com/firebasejs/10.12.2/";
+let fbTimer=null,fbMsg="",fbBusy=false;
+const weight=x=>x?Object.keys(x.done||{}).length*1000+Object.keys(x.cards||{}).length+(x.pts||0)/1e6:0;
+async function fbInit(){try{
+ const [a,au,fs]=await Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")]);
+ const app=a.initializeApp(FBCFG);FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app),unsub:null};
+ au.onAuthStateChanged(FB.auth,async u=>{fbUser=u;if(FB.unsub){FB.unsub();FB.unsub=null}
+  if(u){await fbPull();try{FB.unsub=fs.onSnapshot(fbRef(),sn=>{if(!sn.exists()||S)return;let r=null;try{r=JSON.parse(sn.data().data)}catch(e){}if(r&&r.v&&(r.updated||0)>(st.updated||0)){st=Object.assign(blank(),r);build();localSave();route()}})}catch(e){}}
+  if(!S)route()});
+ if(!S)route()}catch(e){FB=null}}
+const fbRef=()=>FB.fs.doc(FB.db,"progress",fbUser.uid);
+async function fbPull(){try{const sn=await FB.fs.getDoc(fbRef());let r=null;if(sn.exists()){try{r=JSON.parse(sn.data().data)}catch(e){}}
+ if(r&&r.v){const lw=weight(st),rw=weight(r);
+  if(rw>0&&(lw===0||(r.updated||0)>(st.updated||0))){const nm=st.name;st=Object.assign(blank(),r);if(!st.name)st.name=nm;st.introDone=st.introDone||!!st.name;build();localSave()}
+  else if((st.updated||0)>(r.updated||0))await fbPushNow()}
+ else await fbPushNow();sync="cloud"}catch(e){sync="err"}}
+async function fbPushNow(){if(!fbUser)return;try{await FB.fs.setDoc(fbRef(),{data:JSON.stringify(st),updated:st.updated||Date.now(),name:st.name||""});sync="cloud"}catch(e){sync="err"}}
+function fbPushSoon(){clearTimeout(fbTimer);fbTimer=setTimeout(fbPushNow,1500)}
+const AERR={"auth/invalid-credential":"Correo o contraseña incorrectos.","auth/wrong-password":"Correo o contraseña incorrectos.","auth/user-not-found":"No hay cuenta con ese correo. Toca «Crear cuenta».","auth/email-already-in-use":"Ese correo ya tiene cuenta. Toca «Entrar».","auth/weak-password":"La contraseña necesita por lo menos 6 caracteres.","auth/invalid-email":"Ese correo no es válido.","auth/missing-password":"Escribe tu contraseña.","auth/popup-blocked":"Safari bloqueó la ventana. Toca el botón otra vez.","auth/popup-closed-by-user":"Se cerró la ventana antes de terminar. Intenta otra vez.","auth/cancelled-popup-request":"Intenta otra vez.","auth/unauthorized-domain":"Falta un paso en Firebase: agregar srajulietorres.github.io en Authentication → Settings → Authorized domains. Avísale a Julie.","auth/operation-not-allowed":"Ese método no está activado en Firebase (Authentication → Sign-in method). Avísale a Julie.","auth/network-request-failed":"No hay conexión a internet. Intenta otra vez.","auth/too-many-requests":"Demasiados intentos. Espera unos minutos."};
+const aerr=e=>AERR[e&&e.code]||"No se pudo entrar. Intenta otra vez.";
+function cloudPage(){
+ app.innerHTML=`<div class="top"><div class="wrap"><h1>Tu progreso en la nube</h1><p>Para no perder tus lecciones, puntos y racha.</p></div></div><div class="wrap" style="margin-top:-40px">
+ ${!FB?`<div class="card"><p>No se pudo conectar con la nube. Revisa tu conexión a internet y vuelve a abrir la app.</p></div>`:fbUser?`<div class="card"><h3>Listo: tu progreso se guarda en la nube</h3><p>Cuenta: <b>${esc(fbUser.email||"Google")}</b></p><p class="note">Se guarda solo, después de cada paso. Si se borra el historial o cambias de teléfono, abre la app y entra con esta misma cuenta.</p><button class="btn alt" data-act="fbout" style="margin-top:10px">Cerrar sesión</button></div>`:
+ `<div class="card"><h3>Opción 1: con tu cuenta de Google</h3><p class="note">La más fácil si tienes Gmail.</p><button class="btn" data-act="fbgoogle" ${fbBusy?"disabled":""}>Entrar con Google</button></div>
+ <div class="card"><h3>Opción 2: con tu correo</h3><label class="note" for="fbem">Correo electrónico</label><input class="in" id="fbem" type="email" autocomplete="email" autocapitalize="off" spellcheck="false">
+ <label class="note" for="fbpw" style="display:block;margin-top:10px">Contraseña (mínimo 6 caracteres)</label><input class="in" id="fbpw" type="password" autocomplete="current-password">
+ <div class="row" style="margin-top:12px"><button class="btn" data-act="fbin" ${fbBusy?"disabled":""}>Entrar</button><button class="btn alt" data-act="fbnew" ${fbBusy?"disabled":""}>Crear cuenta</button></div>
+ <button class="x" data-act="fbreset" style="margin-top:6px">Olvidé mi contraseña</button></div>`}
+ ${fbMsg?`<div class="fb ${/^Listo|^Te mandamos/.test(fbMsg)?"ok":"no"}">${esc(fbMsg)}</div>`:""}
+ <div class="card"><h3>Respaldo en archivo</h3><p class="note">Un respaldo extra: guarda un archivo con tu progreso en «Archivos» o iCloud Drive. Si algún día lo necesitas, lo restauras aquí.</p>
+ <div class="row"><button class="btn alt" data-act="bkup">Guardar respaldo</button><label class="btn alt" for="bkin" style="cursor:pointer">Restaurar respaldo</label></div><input type="file" id="bkin" accept=".json,application/json" hidden></div>
+ <a class="btn" href="#" style="margin-top:16px">Volver a mis lecciones</a></div>`}
+function fbDo(p){fbBusy=true;fbMsg="";cloudPage();p.then(()=>{fbBusy=false;fbMsg="Listo. Tu progreso ya se guarda en la nube.";location.hash="#nube";cloudPage()},e=>{fbBusy=false;fbMsg=aerr(e);cloudPage()})}
+const fbCreds=()=>[(document.getElementById("fbem")||{}).value||"",(document.getElementById("fbpw")||{}).value||""];
+Object.assign(act,{
+ fbgoogle:()=>{if(!FB)return;let p;try{p=FB.au.signInWithPopup(FB.auth,new FB.au.GoogleAuthProvider())}catch(e){p=Promise.reject(e)}fbDo(p)},
+ fbin:()=>{const[e,p]=fbCreds();fbDo(FB.au.signInWithEmailAndPassword(FB.auth,e.trim(),p))},
+ fbnew:()=>{const[e,p]=fbCreds();fbDo(FB.au.createUserWithEmailAndPassword(FB.auth,e.trim(),p))},
+ fbreset:()=>{const[e]=fbCreds();if(!e.trim()){fbMsg="Escribe tu correo arriba y toca otra vez «Olvidé mi contraseña».";cloudPage();return}
+  FB.au.sendPasswordResetEmail(FB.auth,e.trim()).then(()=>{fbMsg="Te mandamos un correo para cambiar tu contraseña.";cloudPage()},er=>{fbMsg=aerr(er);cloudPage()})},
+ fbout:()=>{FB.au.signOut(FB.auth).then(()=>{fbMsg="";cloudPage()})},
+ bkup:()=>{try{const b=new Blob([JSON.stringify(st)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ensename-ingles-respaldo-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);st.lastBackup=today();save()}catch(e){fbMsg="No se pudo crear el archivo.";cloudPage()}}
+});
+document.addEventListener("change",e=>{if(e.target.id!=="bkin"||!e.target.files||!e.target.files[0])return;e.target.files[0].text().then(t=>{let r=null;try{r=JSON.parse(t)}catch(x){}
+ if(!r||!r.v||!r.done){fbMsg="Ese archivo no es un respaldo de Enséñame inglés.";cloudPage();return}
+ dialog(`<h3>¿Restaurar este respaldo?</h3><p>Tiene ${Object.keys(r.done).length} lecciones y ${(r.pts||0).toLocaleString("es-MX")} puntos. Va a reemplazar el progreso de este teléfono.</p><div class="row"><button class="btn alt" data-act="mclose">Cancelar</button><button class="btn" data-act="mrestore">Restaurar</button></div>`);window._bk=r})});
+act.mrestore=()=>{const r=window._bk;if(!r)return;st=Object.assign(blank(),r);build();save();modal.innerHTML="";fbMsg="Listo. Respaldo restaurado.";cloudPage()};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+fbInit();
 
 /* ============ CAPABILITIES (cloud sync, voice, dictation) ============ */
 (async()=>{
